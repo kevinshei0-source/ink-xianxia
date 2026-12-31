@@ -11,7 +11,7 @@ function stroke(c,pts,w,col,dry=0){
   if(!(dry&&t>.55&&i%2)){c.lineWidth=Math.max(.25,w*Math.sin(Math.PI*(.12+.88*t))*(1-.25*t));c.beginPath();c.moveTo(px,py);c.lineTo(x,y);c.stroke()}px=x;py=y}
 }
 // 拼圖：k 是檔名，i 是第幾格
-const ready=m=>!!m&&m.complete===true&&m.naturalWidth>0,SH={},COL={fx0:3,fx1:3,fx2:3,fx3:3,fxc:3,ax0:3,ax1:3,ax2:3,ax3:3,foes:3,boss:3,scn:3};
+const ready=m=>!!m&&m.complete===true&&m.naturalWidth>0,SH={},COL={fx0:3,fx1:3,fx2:3,fx3:3,fxc:3,ax0:3,ax1:3,ax2:3,ax3:3,foes:3,boss:3,scn:3,foes2:3,scn2:3,ice:3};
 const load=n=>{const m=new Image();m.src='img/'+n+'.webp';return m};for(const k in COL)SH[k]=load(k);const PAPIMG=load('paper');
 function dr(c,k,i,x,y,w,h=w){const m=SH[k];if(!ready(m))return;const n=COL[k],s=m.naturalWidth/n;c.drawImage(m,i%n*s,(i/n|0)*s,s,s,x,y,w,h)}
 // 人物造型分三階：素衣（白綠藍）、靈甲（紫紅）、仙鎧（金彩），由袍的品質決定
@@ -41,7 +41,7 @@ function portrait(cv,id,eq,t,doll){const d=Math.min(devicePixelRatio||1,2),w=cv.
 // 妖怪：第幾格、畫多大
 const FI={ghost:0,fox:1,ox:2,crow:3,lamp:4,elite:5},FZ={ghost:80,fox:78,ox:100,crow:86,lamp:80,elite:158},FW={};
 // 依螢幕倍率先縮好存起來，邊緣才不會有鋸齒；red 是受擊時的朱砂閃
-function foeSp(i,s,red){if(!ready(SH.foes))return null;const p=Math.ceil(s*Z*DP),k=i+(red?'r':''),o=FW[k];if(o&&o.width===p)return o;return FW[k]=mk(p,p,c=>{c.imageSmoothingQuality='high';dr(c,'foes',i,0,0,p);if(red){c.globalCompositeOperation='source-atop';c.fillStyle='rgba(178,50,34,.72)';c.fillRect(0,0,p,p)}})}
+function foeSp(i,s,red){const F=G&&G.area===1?'foes2':'foes';if(!ready(SH[F]))return null;const p=Math.ceil(s*Z*DP),k=F+i+(red?'r':''),o=FW[k];if(o&&o.width===p)return o;return FW[k]=mk(p,p,c=>{c.imageSmoothingQuality='high';dr(c,F,i,0,0,p);if(red){c.globalCompositeOperation='source-atop';c.fillStyle='rgba(178,50,34,.72)';c.fillRect(0,0,p,p)}})}
 const SPL=[...Array(6)].map((_,k)=>mk(96,96,c=>{const r=seeded(k*77+5);c.translate(48,48);c.fillStyle=INK;for(let i=0;i<17;i++){const a=r()*TAU,q=r()*r()*40,s=(1-q/44)*9*r()+1.5;c.beginPath();c.ellipse(Math.cos(a)*q,Math.sin(a)*q,s*1.3,s,a,0,TAU);c.fill()}c.beginPath();c.arc(0,0,10,0,TAU);c.fill()}));
 const PAP=mk(512,512,c=>{c.fillStyle=PAPER;c.fillRect(0,0,512,512);const r=seeded(4);for(let i=0;i<900;i++){c.fillStyle=`rgba(${r()>.5?'255,252,240':'120,100,70'},${.03+r()*.05})`;c.fillRect(r()*512,r()*512,1+r()*9,1)}});
 const paper=()=>ready(PAPIMG)?PAPIMG:PAP;
@@ -49,15 +49,21 @@ const paper=()=>ready(PAPIMG)?PAPIMG:PAP;
 const SR=[0,0,1,2,3,4,1,2,3],SW=[96,130,330,215,290,270,190,150,105];
 // 結算畫作
 function painting(R){return mk(600,800,(c,w,h)=>{
- c.drawImage(paper(),0,0,w,w);c.drawImage(paper(),0,w,w,w);const L=R.realm;shape(c,c=>c.arc(w*.72,150,46,0,TAU),'rgba(200,90,50,.5)');
+ c.drawImage(paper(),0,0,w,w);c.drawImage(paper(),0,w,w,w);const L=R.realm,N=R.area===1?'scn2':'scn';if(R.area===1){c.fillStyle='rgba(150,184,206,.3)';c.fillRect(0,0,w,h)}shape(c,c=>c.arc(w*.72,150,46,0,TAU),'rgba(200,90,50,.5)');
  if(L>=1)hills(c,w,430,280,3,.28);if(L>=1)hills(c,w,540,230,8,.4);if(L>=3)for(let i=0;i<5;i++)stroke(c,[-20,370+i*12,250,330+i*22,620,390+i*9],9,'rgba(247,242,228,.75)',1);
- if(L>=1){c.globalAlpha=.85;dr(c,'scn',2,20,150,420);c.globalAlpha=1}if(L>=4)dr(c,'scn',5,330,190,250);hills(c,w,690,130,5,.6);if(L>=2){dr(c,'scn',3,-30,450,270);dr(c,'scn',6,130,560,150)}dr(c,'scn',1,440,600,170);
+ if(L>=1){c.globalAlpha=.85;dr(c,N,2,20,150,420);c.globalAlpha=1}if(L>=4)dr(c,N,5,330,190,250);hills(c,w,690,130,5,.6);if(L>=2){dr(c,N,3,-30,450,270);dr(c,N,6,130,560,150)}dr(c,N,1,440,600,170);
  const r=seeded(R.kills+11);for(let i=0;i<Math.min(46,R.kills/18);i++){const s=20+r()*50;c.globalAlpha=.1+r()*.32;c.drawImage(SPL[i%6],r()*w-20,560+r()*220,s*1.5,s)}c.globalAlpha=1;
  for(let i=0;i<Math.min(12,R.kills/90);i++){const x=60+r()*330,y=90+r()*180;stroke(c,[x-11,y-4,x-4,y-7,x,y],2,INK);stroke(c,[x,y,x+4,y-7,x+11,y-4],2,INK)}
  const lk=R.ch+(R.lk||''),m=im(lk+'-run');if(ready(m)){const q=370/m.naturalHeight;c.drawImage(m,300-m.naturalWidth*q*ANC[lk],372,m.naturalWidth*q,370)}
  c.fillStyle=INK;c.font='700 36px "LXGW WenKai TC","DFKai-SB",serif';c.textAlign='center';[...(R.win?'踏破天劫':'墨染青山')].forEach((s,i)=>c.fillText(s,548,72+i*43));c.font='700 21px "LXGW WenKai TC","DFKai-SB",serif';[...`斬妖${R.kills}`].forEach((s,i)=>c.fillText(s,506,68+i*25));
  c.fillStyle='#c8372d';c.fillRect(526,250,44,44);c.fillStyle=PAPER;c.font='700 18px "LXGW WenKai TC",serif';c.fillText(REALM[L][0],538,279);c.fillText(REALM[L][1],558,279)})}
 
+// 冰面：不規則的邊、裂紋與雪痕，三種輪流用
+const LAKE=[11,29,53].map(sd=>mk(480,340,(c,w,h)=>{const r=seeded(sd),n=30,P=[];for(let i=0;i<n;i++){const a=i*TAU/n,q=.9+r()*.09;P.push([w/2+Math.cos(a)*q*w/2,h/2+Math.sin(a)*q*h/2])}
+ const path=k=>{c.beginPath();for(let i=0;i<=n;i++){const p=P[i%n],q=P[(i+1)%n],x=w/2+((p[0]+q[0])/2-w/2)*k,y=h/2+((p[1]+q[1])/2-h/2)*k;if(!i)c.moveTo(x,y);else c.quadraticCurveTo(w/2+(p[0]-w/2)*k,h/2+(p[1]-h/2)*k,x,y)}c.closePath()};
+ for(let i=0;i<5;i++){path(1-i*.012);c.fillStyle='rgba(246,248,246,.2)';c.fill()}path(.965);const g=c.createLinearGradient(0,0,w,h);g.addColorStop(0,'#c9d6da');g.addColorStop(.5,'#a9bfca');g.addColorStop(1,'#c2d1d6');c.fillStyle=g;c.fill();c.strokeStyle='rgba(52,66,78,.3)';c.lineWidth=1.2;c.stroke();c.save();c.clip();
+ for(let i=0;i<9;i++){let x=w*(.12+r()*.76),y=h*(.12+r()*.76),a=r()*TAU;for(let j=0;j<5;j++){const x2=x+Math.cos(a)*(20+r()*34),y2=y+Math.sin(a)*(14+r()*24);stroke(c,[x,y,(x+x2)/2+r()*8-4,(y+y2)/2+r()*8-4,x2,y2],2.6-j*.4,'rgba(240,248,250,.9)');stroke(c,[x+1.5,y+2,(x+x2)/2+2,(y+y2)/2+2,x2+1,y2+2],1,'rgba(56,88,112,.42)');x=x2;y=y2;a+=r()*1.6-.8}}
+ for(let i=0;i<7;i++){const x=w*r(),y=h*r();stroke(c,[x,y,x+30,y-5,x+70+r()*50,y-2],6+r()*5,'rgba(250,252,252,.42)',1)}const e=c.createRadialGradient(w/2,h/2,h*.2,w/2,h/2,w*.55);e.addColorStop(0,'rgba(70,98,114,.2)');e.addColorStop(1,'rgba(240,244,242,.25)');c.fillStyle=e;c.fillRect(0,0,w,h);c.restore()}));
 const HALO=mk(128,128,c=>{const g=c.createRadialGradient(64,64,0,64,64,64);g.addColorStop(0,'rgba(247,242,228,.85)');g.addColorStop(.55,'rgba(247,242,228,.55)');g.addColorStop(1,'rgba(247,242,228,0)');c.fillStyle=g;c.fillRect(0,0,128,128)});
 // 招式四階用礦物顏料：石綠（1-2 星）、石青（3-4 星）、絳紫（5 星）、泥金（化形）。不發光，靠筆觸與濃淡分高低
 const TC=[['#2a7f69','#dcebe0','#10493c'],['#2d62a6','#dde7f2','#152f5e'],['#7a3a78','#eedfec','#431444'],['#b57a22','#f8ecc8','#5e2f08']],tier=L=>L>5?3:L>4?2:L>2?1:0;
