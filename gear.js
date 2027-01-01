@@ -57,7 +57,7 @@ let pg='eq';
 // 各部位最強的一件；武器只在同一種裡比，不會改掉出招方式
 const bestOf=s=>{const w=byId(SV.on[s]);return SV.items.filter(x=>slotOf(x.k)===s&&(s!=='weapon'||x.k===w.k)).reduce((a,b)=>score(b)>score(a)?b:a,w)};
 function wearBest(){let n=0;for(const s in SLOT){const b=bestOf(s);if(b.i!==SV.on[s]){SV.on[s]=b.i;if(s==='weapon')SV.wps[SV.ch]=b.i;n++}}note=n?`換上了 ${n} 件更強的裝備`:'身上已經是最強的';DOLL.f=1}
-const better=it=>{const w=byId(SV.on[slotOf(it.k)]);return !worn(it)&&(!WEAPONS[it.k]||it.k===w.k)&&score(it)>score(w)},picks=()=>`<div class="pick sm">${mine().map(k=>`<button data-c="${k}" class="${k===SV.ch?'on':''}">${CHARS[k].n}</button>`).join('')}</div>`;
+const better=it=>{const w=byId(SV.on[slotOf(it.k)]);return !worn(it)&&(!WEAPONS[it.k]||it.k===w.k)&&score(it)>score(w)},picks=()=>`<div class="bag-picks">${mine().map(k=>`<button data-c="${k}" class="${k===SV.ch?'on':''}" aria-pressed="${k===SV.ch}">${face(lkOf(k))}<b>${CHARS[k].n}</b></button>`).join('')}</div>`;
 let lkn=0;
 // 戰力：單件分數＝品質底分＋詞條分（本命武器加成），只用來比較
 const LOOK={qing:['霜降','寒塘鶴影','廣寒素娥','踏雪尋梅','九霄青鸞'],mo:['青衫','夜渡幽燈','點睛墨龍','皮影藏戲','青綠山河'],li:['榴火','金魚戲蓮','鳳棲梧桐','醒獅鬧春','敦煌飛天'],yan:['沽酒','雪夜孤狼','醉臥星河','蒼鷹逐日','霸王卸甲']},SCQ=[100,180,300,520,850,1300,2000];
@@ -128,23 +128,11 @@ let cv1='self';
 const cavePane=()=>`<h2>修煉</h2><div class="seg">${[['self','自身'],['vein','靈脈'],['brk','突破'],['fab','法器']].map(([k,n])=>`<button data-cv="${k}" class="${cv1===k?'on':''}">${n}${k==='vein'&&canVein()||k==='self'&&meDot()?'<u></u>':''}</button>`).join('')}</div>${{self:selfPane,vein:veinPane,brk:brkPane,fab:fbPane}[cv1]()}`;
 const canVein=()=>SV.vein<20&&SV.gold>=VCOST(SV.vein)&&(SV.vein!==7||!!SV.clr[0]);
 // ---- 山河圖：選關與寶箱 ----
-const BAND=[[70,100],[50,71],[33,51],[16,34],[0,17]],areaOpen=i=>i===0||(i<5&&stDone(i-1)>=5),chSt=i=>SV.chest[i]||(SV.chest[i]=[0,0,0]);
-const canClaim=()=>[0,1,2,3,4].some(i=>chSt(i).includes(1));
-function mapView(sel=SV.area,msg=''){if(!areaOpen(sel))sel=0;const A=AREAS[sel],ch=chSt(sel),n=stCur(sel),mx=stMax(sel),cap=pillCap(n),pw=statOf(eqOut()).pw,rc=ST_REC[sel][n-1];
- over(`<div class="mapw"><div class="map" style="background-image:url(img/${'map'}.webp)">${AREAS.map((a,i)=>{const[t,b]=BAND[i],o=areaOpen(i);return `${o&&stDone(i)<10?`<i class="gry" style="top:${t}%;height:${b-t}%;--g:${1-stDone(i)/10}"></i>`:''}${o?'':`<i class="fog" style="top:${t}%;height:${b-t}%"></i>`}<button data-m="${i}" class="${i===sel?'on':''} ${o?'':'lk'}" style="top:${(t+b)/2}%" ${o?'':'aria-disabled="true"'}><b>${a.n}</b><small>${o?`${stDone(i)}／10`:areaOpen(i-1)?'第五關後':'未開放'}</small>${o&&chSt(i).includes(1)?'<u></u>':''}</button>`}).join('')}</div></div>
- <div class="sheet mp"><h2>${stName(sel,n)}</h2><div class="sgs" role="group" aria-label="關卡">${CNN.split('').map((c,i)=>`<button data-sn="${i+1}" class="${i+1===n?'on':''} ${i<stDone(sel)?'dn':''}" ${i+1>mx?'disabled':''} aria-pressed="${i+1===n}">${c}</button>`).join('')}</div>${msg?`<p class="ok" role="status">${msg}</p>`:''}
- <div class="srl"><p>${A.rule}</p>${stRules(n)}<p class="jade">${stAid(n)}</p></div>
- <div class="pil">${ico('_heal')}<p><b>續命丹</b>　帶 ${Math.min(SV.pill,cap)}／${cap}<small>倒下時自動服用，沒用到會留著</small></p><button data-pl ${SV.pill>=cap||SV.gold<pillPrice()?'disabled':''}>${SV.pill>=cap?'已帶滿':pillPrice()+' 靈石'}</button></div>
- <div class="chs">${CH3.map(([n,d],i)=>`<button data-h="${i}" class="s${ch[i]}" ${ch[i]===1?'':'disabled'}>${ico('_chest')}<b>${ch[i]===1?'點我開啟':n}</b><small>${ch[i]===2?'已開啟':d}</small></button>`).join('')}</div>
- <p class="rec">推薦戰力 ${rc}　<span class="${pw>=rc?'upx':'dnx'}">你 ${pw}</span>　破關得 ${winTick(sel,n)+(n>stDone(sel)?firstTick(n):0)} 籤</p>${relicPrize(sel,n)?`<p class="rec gold">首次破關　<b>${relicPrize(sel,n)}</b></p>`:''}
- <div class="two"><button class="go alt" data-a="x">返回</button><button class="go" data-a="go">入畫</button></div></div>`);
- $('ov').onclick=e=>{const b=e.target.closest('button');if(!b||performance.now()<lock)return;const d=b.dataset,y=$('ov').scrollTop,re=(i,m)=>{mapView(i,m);$('ov').scrollTop=y;lock=0};SFX.ui();
-  if(d.m!==undefined){const i=+d.m;if(!areaOpen(i))return re(sel,`破了${AREAS[i-1].n}第五關，${AREAS[i].n}就會開啟。`);SV.area=i;save();return re(i)}
-  if(d.sn){SV.area=sel;SV.sl[sel]=+d.sn;save();return re(sel)}if('pl'in d){if(buyPill(n))SFX.note(5);save();return re(sel)}
-  if(d.h!==undefined)return openCh(sel,+d.h);if(d.a==='x')return closeOv();if(d.a==='go'){SV.area=sel;save();$('ov').onclick=null;enter()}}}
+const BAND=[[70,100],[50,71],[33,51],[16,34],[0,17]],areaOpen=i=>i===0||(i<5?stDone(i-1)>=5:i<8&&stDone(i-5)>=8),chSt=i=>SV.chest[i]||(SV.chest[i]=[0,0,0]);
+const canClaim=()=>AREAS.some((_,i)=>chSt(i).includes(1));
 function openCh(a,i){if(chSt(a)[i]!==1)return;SV.chest[a][i]=2;const f=gainFb(),h=[];let st=i===1?60:0;if(f)h.push(fbTile(f));else st+=60;if(i===0){SV.gold+=120;h.push(gdTile(120))}else h.push(itTile(add(Object.keys(IC)[Math.random()*Object.keys(IC).length|0],i===1?3:4)));if(st){SV.stone+=st;h.push(stTile(st))}const tk=[2,3,5][i];SV.tick+=tk;h.push(tickTile(tk));save();SFX.rare();
  over(`<h2>${ico('_chest')}${CH3[i][0]}</h2><div class="loot">${h.join('')}</div>${f?`<p>${FB[f].n}（${CHARS[fbOwner(f)].n}）：${FB[f].d}</p>`:''}<button class="go" data-k>收下</button>`);$('ov').onclick=e=>{if(performance.now()>=lock&&e.target.closest('[data-k]'))mapView(a)}}
 function gift2(){SV.gift2=1;SV.vein=20;SV.clr[0]=1;SV.sd[0]=Math.max(5,stDone(0));SV.fb=Object.keys(FB);joinUp();for(const c in CHARS)SV.fbOn[c]=CHARS[c].arts.slice(0,3).map(a=>a+'A');note=`寒潭、靈脈與 ${SV.fb.length} 件法器都打開了`}
 function gift4(){const c=SV.ch;SV.star[c]=6;tidyStar();note=CHARS[c].n+'的六顆命星全亮了'}
 function gift5(){for(const c in CHARS)if(!hasC(c))SV.chars.push(c);for(const k of LOOKS)if(!hasL(k))gainLook(k);note='四位角色與十六套造型都到手了'}
-function gift6(){SV.sd=[10,10,10,10,10];SV.clr=[1,1,1,1,1];joinUp();relicBox();note='五十關都可以選了'}
+function gift6(){SV.sd=AREAS.map(()=>10);SV.clr=AREAS.map(()=>1);joinUp();relicBox();note='八十關都可以選了'}

@@ -1,10 +1,8 @@
 // 後三境：赤焰谷、古戰場、天門。地面、障礙物、妖怪與妖王的規則都在這裡
 const SCN=['scn','scn2','scn3','scn4','scn5'],FOEK=['foes','foes2','foes3','foes4','foes5'],OBK=[0,'ice','ob3','ob4','ob5'],
- LKZ=[0,1,.6,.72,1.05],// 地面區塊的大小倍率
- WASH=[0,'rgba(158,190,210,.34)','rgba(196,120,84,.2)','rgba(186,158,104,.24)','rgba(150,178,204,.42)'],
- BARC=['#7fa3bd','#7fa3bd','#a8452c','#8a6a3a','#b9a877'],FINAL=[2,3,4,5,6];
-// 圖只在進到那一境時才下載，開場不會變慢
-function realmLoad(a){if(a>1)for(const k of[SCN[a],FOEK[a],OBK[a]])if(!SH[k])SH[k]=load(k)}
+ LKZ=[0,1,.6,.72,1.05,.95,.7,.8],// 地面區塊的大小倍率
+ WASH=[0,'rgba(158,190,210,.34)','rgba(196,120,84,.2)','rgba(186,158,104,.24)','rgba(150,178,204,.42)','rgba(120,186,170,.3)','rgba(96,108,150,.34)','rgba(240,190,194,.3)'],
+ BARC=['#7fa3bd','#7fa3bd','#a8452c','#8a6a3a','#b9a877','#5f8f88','#c8703a','#df8fa0'],FINAL=[2,3,4,5,6,3,2,6];
 const inLake=(x,y)=>{if(!G.area)return false;const z=LKZ[G.area],a=Math.floor(x/LQ),b=Math.floor(y/LQ);for(let i=a-1;i<=a+1;i++)for(let j=b-1;j<=b+1;j++){const l=lake(i,j);if(l&&!noLake(l)&&((x-l.x)/l.a/z)**2+((y-l.y)/l.b/z)**2<.92)return true}return false};
 // 赤焰谷的起點附近不放熔岩
 const noLake=l=>G.area===2&&D2(l.x,l.y,0,0)<250**2;
@@ -28,7 +26,7 @@ function realmStep(dt){const g=G;if(g.area<2)return;
  if(g.area===3&&g.ice&&!g.mgT){g.mgT=1;ban('踏入殘陣','傷害提高，妖怪也變快','sm')}
  if(g.mora>0)g.mora-=dt}
 // 傷害倍率：殘陣與打倒戰旗提高傷害，戰旗保護附近的妖怪
-function realmHit(e,d){const g=G;if(g.area!==3)return d;if(g.ice)d*=1.3;if(g.mora>0)d*=1.25;for(const p of g.pls)if(D2(p.x,p.y,e.x,e.y)<120**2)return d*.6;return d}
+function realmHit(e,d){const g=G;if(g.area===6)return g.ice?d*1.3:d;if(g.area!==3)return d;if(g.ice)d*=1.3;if(g.mora>0)d*=1.25;for(const p of g.pls)if(D2(p.x,p.y,e.x,e.y)<120**2)return d*.6;return d}
 // 妖怪死在熔岩裡會爆開
 function realmKill(e){const g=G;if(g.area===2&&!e.boss&&!(g.mbm>g.time)&&inLake(e.x,e.y+e.r)){g.mbm=g.time+.12;const x=e.x,y=e.y;later(.06,()=>boom(x,y,70,26+g.t*.22,{raw:1,i:4}))}
  if(g.area===3&&e.k==='lamp')near(e.x,e.y,130,z=>{if(!z.boss)z.ra=4})}
@@ -39,7 +37,7 @@ function realmCrack(p,d){const g=G;
  else closest(8,p.x,p.y,300).forEach((e,i)=>later(i*.07,()=>{if(!e.dead)bolt(e,d*.9,3)}))}
 
 // ---- 妖怪行為。回傳這一步的速度，-1 代表已經自己處理完 ----
-function realmAI(e,ax,ay,d,dt,sp){const g=G,A=g.area,a=Math.atan2(ay,ax);if(e.ra>0){e.ra-=dt;sp*=1.5}if(A===3&&g.ice)sp*=1.2;
+function realmAI(e,ax,ay,d,dt,sp){const g=G,A=g.ai,a=Math.atan2(ay,ax);if(e.ra>0){e.ra-=dt;sp*=1.5}if(A===3&&g.ice)sp*=1.2;
  const lunge=(r,w,v,t,cd)=>{if(e.ln>0){e.ln-=dt;e.x+=Math.cos(e.la)*v*dt;e.y+=Math.sin(e.la)*v*dt;if(D2(e.x,e.y,g.x,g.y-8)<(e.r+9)**2)hurt(e.dm);if(e.ln<=0)return 2;return 1}if(e.wt>0){e.wt-=dt;if(e.wt<=0)e.ln=t;return 1}e.cd-=dt;if(d<r&&e.cd<=0){e.cd=rnd(cd,cd+1.4);e.wt=w;e.la=a;return 1}return 0};
  if(e.k==='fox'){
   if(A===3){if(e.chg===undefined)return sp;e.x+=Math.cos(e.chg)*sp*2.3*dt;e.y+=Math.sin(e.chg)*sp*2.3*dt;if(D2(e.x,e.y,g.x,g.y-8)<(e.r+9)**2)hurt(e.dm);if(d>W*.5+H*.5)e.chg=undefined;return-1}

@@ -49,7 +49,7 @@ function standee(cv,lk,t,doll){const d=Math.min(devicePixelRatio||1,2),w=cv.clie
 // 妖怪：第幾格、畫多大
 const FI={ghost:0,fox:1,ox:2,crow:3,lamp:4,elite:5},FZ={ghost:80,fox:78,ox:100,crow:86,lamp:80,elite:158},FW={};
 // 依螢幕倍率先縮好存起來，邊緣才不會有鋸齒；red 是受擊時的朱砂閃
-function foeSp(i,s,red){const F=FOEK[G?G.area:0];if(!ready(SH[F]))return null;const p=Math.ceil(s*Z*DP),k=F+i+(red?'r':''),o=FW[k];if(o&&o.width===p)return o;return FW[k]=mk(p,p,c=>{c.imageSmoothingQuality='high';dr(c,F,i,0,0,p);if(red){c.globalCompositeOperation='source-atop';c.fillStyle='rgba(178,50,34,.72)';c.fillRect(0,0,p,p)}})}
+function foeSp(kd,s,red){const[F,i]=foeAt(G?G.area:0,kd);if(!ready(SH[F]))return null;const p=Math.ceil(s*Z*DP),k=F+i+(red?'r':''),o=FW[k];if(o&&o.width===p)return o;return FW[k]=mk(p,p,c=>{c.imageSmoothingQuality='high';dr(c,F,i,0,0,p);if(red){c.globalCompositeOperation='source-atop';c.fillStyle='rgba(178,50,34,.72)';c.fillRect(0,0,p,p)}})}
 const SPL=[...Array(6)].map((_,k)=>mk(96,96,c=>{const r=seeded(k*77+5);c.translate(48,48);c.fillStyle=INK;for(let i=0;i<17;i++){const a=r()*TAU,q=r()*r()*40,s=(1-q/44)*9*r()+1.5;c.beginPath();c.ellipse(Math.cos(a)*q,Math.sin(a)*q,s*1.3,s,a,0,TAU);c.fill()}c.beginPath();c.arc(0,0,10,0,TAU);c.fill()}));
 const PAP=mk(512,512,c=>{c.fillStyle=PAPER;c.fillRect(0,0,512,512);const r=seeded(4);for(let i=0;i<900;i++){c.fillStyle=`rgba(${r()>.5?'255,252,240':'120,100,70'},${.03+r()*.05})`;c.fillRect(r()*512,r()*512,1+r()*9,1)}});
 const paper=()=>ready(PAPIMG)?PAPIMG:PAP;
@@ -57,7 +57,7 @@ const paper=()=>ready(PAPIMG)?PAPIMG:PAP;
 const SR=[0,0,1,2,3,4,1,2,3],SW=[96,130,330,215,290,270,190,150,105];
 // 結算畫作
 function painting(R){return mk(600,800,(c,w,h)=>{
- c.drawImage(paper(),0,0,w,w);c.drawImage(paper(),0,w,w,w);const L=R.realm,N=SCN[R.area||0];if(R.area){c.fillStyle=WASH[R.area];c.fillRect(0,0,w,h)}shape(c,c=>c.arc(w*.72,150,46,0,TAU),'rgba(200,90,50,.5)');
+ c.drawImage(paper(),0,0,w,w);c.drawImage(paper(),0,w,w,w);const L=R.realm,N=SCN[(R.area||0)>4?0:R.area||0];if(WASH[R.area]){c.fillStyle=WASH[R.area];c.fillRect(0,0,w,h)}shape(c,c=>c.arc(w*.72,150,46,0,TAU),'rgba(200,90,50,.5)');
  if(L>=1)hills(c,w,430,280,3,.28);if(L>=1)hills(c,w,540,230,8,.4);if(L>=3)for(let i=0;i<5;i++)stroke(c,[-20,370+i*12,250,330+i*22,620,390+i*9],9,'rgba(247,242,228,.75)',1);
  if(L>=1){c.globalAlpha=.85;dr(c,N,2,20,150,420);c.globalAlpha=1}if(L>=4)dr(c,N,5,330,190,250);hills(c,w,690,130,5,.6);if(L>=2){dr(c,N,3,-30,450,270);dr(c,N,6,130,560,150)}dr(c,N,1,440,600,170);
  const r=seeded(R.kills+11);for(let i=0;i<Math.min(46,R.kills/18);i++){const s=20+r()*50;c.globalAlpha=.1+r()*.32;c.drawImage(SPL[i%6],r()*w-20,560+r()*220,s*1.5,s)}c.globalAlpha=1;

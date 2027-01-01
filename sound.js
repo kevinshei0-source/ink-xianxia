@@ -19,21 +19,54 @@ function noise(t,d,v,f,q=1,to=AU.sfx,f2=0,type='bandpass'){const C=AU.C,n=C.crea
 function thud(t,f,f2,d,v,to=AU.sfx){const o=AU.C.createOscillator();o.frequency.setValueAtTime(f,t);o.frequency.exponentialRampToValueAtTime(f2,t+d*.6);o.connect(env(t,v,.003,d,to));o.start(t);o.stop(t+d+.05)}
 function metal(t,f,d,v,to=AU.sfx){for(const[r,a]of[[1,1],[2.76,.5],[5.4,.28],[8.9,.12]]){const o=AU.C.createOscillator();o.frequency.value=f*r;o.connect(env(t,v*a,.002,d/(1+r*.15),to));o.start(t);o.stop(t+d+.05)}}
 const drum=(t,v)=>{thud(t,130,46,.42,v,AU.mus);noise(t,.07,v*.35,900,.8,AU.mus)},stick=(t,v)=>{thud(t,980,760,.05,v,AU.mus)},gong=(t,v,to=AU.mus)=>{metal(t,98,2.6,v,to);metal(t,147,1.8,v*.5,to)};
-// 曲譜：數字是五聲音階的音級，. 休止，- 延長。一格是八分音符
+// ---- 更多樂器 ----
+// 琵琶：短而亮，長音用輪指
+function pipa(t,f,d,v,to=AU.mus){const n=d>.5?Math.min(10,d/.075|0):1;for(let i=0;i<n;i++){const g=env(t+i*.075,v*(i?.5:1),.002,n>1?.16:.5,to);zheng(t+i*.075,f,1,g)}}
+// 二胡：帶滑音與揉弦
+function erhu(t,f,d,v,from=0,to=AU.mus){const C=AU.C,o=C.createOscillator(),l=C.createOscillator(),lg=C.createGain(),lp=C.createBiquadFilter(),pk=C.createBiquadFilter(),g=C.createGain();o.type='sawtooth';o.frequency.setValueAtTime(from||f*.95,t);o.frequency.exponentialRampToValueAtTime(f,t+.1);l.frequency.value=5.6;lg.gain.setValueAtTime(0,t);lg.gain.linearRampToValueAtTime(f*.011,t+Math.min(.45,d*.7));l.connect(lg).connect(o.frequency);lp.type='lowpass';lp.frequency.value=Math.min(3200,f*4.5);pk.type='peaking';pk.frequency.value=1100;pk.gain.value=7;pk.Q.value=1.2;
+ g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(v,t+.07);g.gain.setValueAtTime(v*.85,t+d*.75);g.gain.linearRampToValueAtTime(.0001,t+d);o.connect(lp).connect(pk).connect(g).connect(to);for(const q of[o,l]){q.start(t);q.stop(t+d+.05)}}
+const bell=(t,f,v)=>metal(t,f,1.5,v,AU.mus);
+// ---- 曲譜 ----
+// 數字是五聲音階的音級，. 休止，- 延長，一格是八分音符。A、B 是兩段旋律，f 是段落順序（- 是只有伴奏和鼓的過門）
+// sc 調式、rt 移調、m 一小節幾格、ld 每段輪流的主奏：z 古箏、x 簫、d 笛、p 琵琶、e 二胡；bk 伴奏；r 鼓點（疏、中、密）
+const YU=[0,3,5,7,10],GO=[0,2,4,7,9],ZI=[0,2,5,7,9],SA=[0,2,5,7,10],XI=[0,1,4,7,8],
+ DRA=['x...o...','x..oo...','x.o.xo.o'],DRB=['x..xo...','x..xo.o.','x.oxo.oo'],DRC=['x..o..o.','x.oo.xo.','x.ooxxo.'],DRD=['x..o..','x..o.o','x.oxo.'],DRE=['x.oox.oo','x.oox.oo','xoooxoxo'],DRF=['x.ox.o','x.ox.o','xooxoo'];
 const SONG={
- home:{bpm:62,ld:'4 - - 5 7 - 5 4 | 2 - - - 4 - 2 1 | 0 - 2 4 5 - 4 2 | 1 - - - - - . . | 5 - 7 9 10 - 9 7 | 9 - 7 5 7 - - - | 5 - 4 2 4 - 2 1 | 0 - - - - - . .',ar:['-5 0 2 4 5 4 2 0','-5 -1 1 4 5 4 1 -1','-3 0 2 5 7 5 2 0','-4 -1 1 4 6 4 1 -1']},
- war:{bpm:112,ld:'5 - 5 7 9 - 7 5 | 7 - 5 4 5 - - . | 4 - 4 5 7 - 5 4 | 2 4 5 4 2 - - . | 9 - 10 9 7 - 9 7 | 5 7 9 7 10 - - . | 9 7 5 7 5 4 2 4 | 5 - - - - . . .',ar:['0 5 2 5 4 5 2 5','0 5 2 5 4 7 5 4','-2 3 0 3 2 5 3 2','-1 4 1 4 2 4 1 -1']},
- boss:{bpm:134,ld:'5 5 . 5 7 5 4 . | 5 5 . 7 9 7 5 . | 10 - 9 7 9 - 7 5 | 7 5 4 2 4 - - . | 5 5 . 5 7 5 4 . | 7 7 . 9 10 9 7 . | 12 - 10 9 10 - 9 7 | 5 - - . 5 5 5 .',ar:['0 0 5 0 4 0 5 2','0 0 5 0 7 5 4 2','-2 -2 3 -2 2 -2 3 0','-1 -1 4 -1 2 4 1 -1']}};
-for(const k in SONG){const s=SONG[k];s.n=s.ld.split('|').map(b=>b.trim().split(/\s+/));s.a=s.ar.map(b=>b.split(' ').map(Number))}
-const MU={k:'',i:0,t:0,lv:0};
-// 排好接下來的音。lv 越高，鼓和伴奏越密
-function playStep(s,k,i,t,lv){const st=30/s.bpm,b=(i>>3)%8,j=i&7,n=s.n[b][j],a=s.a[(i>>3)%4],round=(i>>6)%2;
- if(k==='home'){if(j%2===0||a[j]>3)zheng(t,hz(a[j]),j?.2:.32);if(n!=='.'&&n!=='-'){let l=1;while(j+l<8&&s.n[b][j+l]==='-')l++;round?xiao(t,hz(+n,0),l*st*.98,.17):zheng(t,hz(+n,0),.42,AU.mus,l>2?2:0)}return}
- zheng(t,hz(a[j],-1+(k==='war'?1:0)),(j%4?.2:.34));if(lv>0&&j%2)zheng(t+st/2,hz(a[j]+5),.09);
- if(n!=='.'&&n!=='-'){let l=1;while(j+l<8&&s.n[b][j+l]==='-')l++;const f=hz(+n,0);if(round||k==='boss'){xiao(t,f,l*st*.96,.15)}if(!round||k==='boss'||lv>1)zheng(t,f,.36,AU.mus,l>2?2:0)}
- const D=k==='boss'?[1,0,.5,.7,1,0,.8,.5]:lv>1?[1,0,.45,0,.8,.4,0,.5]:lv>0?[1,0,0,.4,.7,0,0,0]:[.8,0,0,0,.45,0,0,0];if(D[j])drum(t,.5*D[j]);if(lv>0&&j%2===0)stick(t+st,.05);if(i%64===0)gong(t,.09)}
-function musicTick(){if(!AC||AC.state!=='running')return;setMusic();if(!SV.mus)return;let k='home',lv=0;if(mode!=='home'&&G){const g=G;k=g.boss?'boss':'war';lv=g.t>185?2:g.t>60?1:0;if(mode==='end')k='home'}
- const now=AC.currentTime;if(MU.k!==k||MU.t<now-.5){MU.k=k;MU.i=0;MU.t=Math.max(MU.t,now+.08);if(k==='boss')gong(now+.05,.2)}const s=SONG[k];while(MU.t<now+.35){playStep(s,k,MU.i,MU.t+rr(0,.006),lv);MU.t+=30/s.bpm;MU.i=(MU.i+1)%128}}
+ home:{n:'山門夜雨',h:1,bpm:62,sc:YU,f:'ABA-BA',ld:'zxezx',A:'4 - - 5 7 - 5 4 | 2 - - - 4 - 2 1 | 0 - 2 4 5 - 4 2 | 1 - - - - - . . | 5 - 7 9 10 - 9 7 | 9 - 7 5 7 - - - | 5 - 4 2 4 - 2 1 | 0 - - - - - . .',B:'7 - - 9 10 - 9 - | 7 - 5 - 4 - - - | 5 - - 7 9 - 7 - | 5 - - - - - . . | 4 - 5 4 2 - 4 - | 5 - 7 5 4 - 2 - | 1 - 2 - 4 - 1 - | 0 - - - - - . .',a:['-5 0 2 4 5 4 2 0','-5 -1 1 4 5 4 1 -1','-3 0 2 5 7 5 2 0','-4 -1 1 4 6 4 1 -1']},
+ tea:{n:'煮茶',h:1,bpm:78,m:6,sc:GO,rt:3,f:'AB-AAB',ld:'dzxz',A:'4 - 5 7 - 5 | 4 - 2 4 - - | 5 - 7 9 - 7 | 5 - - . . . | 7 - 9 10 - 9 | 7 - 5 4 - 2 | 4 - 5 2 - 1 | 0 - - . . .',B:'9 - 10 12 - 10 | 9 - 7 9 - - | 7 - 9 10 - 9 | 7 - - . . . | 5 - 7 9 - 7 | 5 - 4 2 - 4 | 5 - 4 2 - 1 | 0 - - - - .',a:['-5 0 2 4 2 0','-3 0 2 5 2 0','-4 -1 1 4 1 -1','-5 0 2 5 4 2']},
+ snow:{n:'聽雪',h:1,bpm:54,sc:SA,rt:-2,f:'AB-BA',ld:'xezx',bk:'b',A:'0 - - 2 4 - - - | 5 - 4 2 4 - - . | 7 - - 5 4 - 2 - | 1 - - - - - . . | 0 - - 2 4 - 5 - | 7 - 9 - 7 - - . | 5 - 4 - 2 - 1 - | 0 - - - - - . .',B:'10 - - 9 7 - - - | 9 - 7 5 7 - - . | 5 - - 7 5 - 4 - | 2 - - - - - . . | 4 - 5 - 7 - 9 - | 10 - 9 7 5 - - . | 4 - 2 - 4 - 1 - | 0 - - - - - . .',a:['-5 0 4 2 5 4 2 0','-3 0 4 2 5 4 2 0','-4 1 4 2 6 4 2 1','-5 0 4 2 7 5 4 2']},
+ war:{n:'竹影',ar:0,bpm:112,sc:YU,f:'AB-ABA',ld:'zxpxz',r:DRA,A:'5 - 5 7 9 - 7 5 | 7 - 5 4 5 - - . | 4 - 4 5 7 - 5 4 | 2 4 5 4 2 - - . | 9 - 10 9 7 - 9 7 | 5 7 9 7 10 - - . | 9 7 5 7 5 4 2 4 | 5 - - - - . . .',B:'5 - 4 5 7 - 9 - | 10 - 9 7 9 - - . | 7 - 5 7 9 - 7 5 | 4 - - - - . . . | 2 - 4 2 5 - 4 2 | 4 - 5 4 7 - 5 . | 9 7 5 4 5 4 2 1 | 0 - - - . . . .',a:['0 5 2 5 4 5 2 5','0 5 2 5 4 7 5 4','-2 3 0 3 2 5 3 2','-1 4 1 4 2 4 1 -1']},
+ ice:{n:'寒潭映月',ar:1,bpm:102,sc:YU,rt:-2,f:'A-BAB',ld:'xezx',bk:'b',r:DRB,A:'9 - - 7 5 - 4 - | 5 - - - . . 4 5 | 7 - - 5 4 - 2 - | 4 - - - . . 2 4 | 5 - 7 - 9 - 10 - | 9 - 7 5 7 - - . | 5 4 5 7 5 - 4 2 | 0 - - - - . . .',B:'12 - - 10 9 - 7 - | 9 - - - . . 7 9 | 10 - - 9 7 - 5 - | 7 - - - . . 5 7 | 9 7 5 7 9 - 7 - | 5 4 2 4 5 - - . | 4 - 2 - 1 - 2 - | 0 - - - - . . .',a:['0 4 7 4 5 4 2 4','-2 2 5 2 4 2 0 2','-3 0 4 0 2 4 2 0','-1 2 4 2 5 4 2 1']},
+ fire:{n:'石榴裙',ar:2,bpm:126,sc:XI,rt:-3,f:'AAB-AB',ld:'pdpez',r:DRC,A:'5 . 5 6 7 6 5 . | 7 - 6 5 6 - - . | 5 . 5 6 7 8 7 . | 6 5 6 7 5 - - . | 7 . 7 8 9 8 7 . | 8 - 7 6 7 - - . | 5 6 7 6 5 3 2 3 | 5 - - . 5 5 5 .',B:'10 - 9 8 7 - 8 9 | 10 - - . 9 8 7 . | 8 - 7 6 5 - 6 7 | 8 - - . 7 6 5 . | 5 7 5 7 8 7 6 5 | 6 8 6 8 9 8 7 6 | 7 6 5 3 2 3 5 6 | 5 - - . . . . .',a:['0 5 3 5 0 5 3 2','0 5 3 5 0 6 5 3','-2 3 0 3 -2 3 2 0','0 5 3 2 0 3 2 1']},
+ field:{n:'點將',ar:3,bpm:100,sc:SA,rt:-4,f:'AB-AAB',ld:'ezxe',r:DRB,A:'0 - - 0 2 - 0 - | 4 - - - 2 - 0 . | 0 - - 0 2 - 4 - | 5 - - - - - . . | 7 - - 7 5 - 4 - | 5 - 4 2 4 - - . | 2 - 4 2 0 - -1 - | 0 - - - - . . .',B:'5 - 7 - 9 - - 7 | 9 - - - 7 - 5 . | 7 - 5 - 4 - - 2 | 4 - - - - . . . | 5 - 7 - 9 - 10 - | 12 - 10 9 7 - - . | 9 - 7 5 4 - 2 - | 0 - - - - . . .',a:['0 0 5 0 4 0 5 4','0 0 5 0 2 0 4 2','-2 -2 3 -2 2 -2 3 2','-1 -1 4 -1 0 0 4 2']},
+ sky:{n:'天門',ar:4,bpm:116,sc:GO,rt:3,f:'AB-BAB',ld:'pzdx',bk:'b',r:DRA,A:'4 5 7 - 5 4 2 4 | 5 - - - 7 - - . | 9 - 7 5 7 - 5 4 | 2 - - - - . . . | 4 5 7 - 9 10 9 7 | 10 - - - 9 - 7 . | 9 7 5 7 5 4 2 1 | 0 - - - - . . .',B:'10 - 12 10 9 - 7 - | 9 - 10 9 7 - 5 - | 7 - 9 7 5 - 4 - | 5 - 7 5 4 - 2 . | 5 5 7 7 9 9 10 10 | 12 - 10 9 10 - - . | 9 7 5 4 5 4 2 1 | 0 - - - - . . .',a:['0 4 7 5 9 7 5 4','-2 2 5 4 7 5 4 2','-1 3 6 4 8 6 4 3','0 4 5 4 7 5 4 2']},
+ lotus:{n:'採蓮',ar:5,bpm:108,m:6,sc:ZI,f:'AAB-AB',ld:'dzdx',r:DRD,A:'4 5 7 5 4 2 | 4 - - 2 - . | 4 5 7 9 7 5 | 7 - - 5 - . | 9 10 9 7 5 7 | 9 - 7 5 - 4 | 2 4 5 4 2 1 | 0 - - . . .',B:'9 - 7 9 10 9 | 7 - 5 7 - . | 5 - 4 5 7 5 | 4 - 2 4 - . | 7 9 7 5 4 5 | 7 5 4 2 4 2 | 1 2 4 2 1 -1 | 0 - - . . .',a:['0 4 5 7 5 4','-2 3 5 7 5 3','-3 2 4 5 4 2','0 4 5 4 2 0']},
+ lamp:{n:'燈市',ar:6,bpm:120,sc:YU,rt:-3,f:'AB-AAB',ld:'pexp',r:DRC,A:'0 . 2 4 . 5 4 2 | 4 . . 5 4 2 0 . | 0 . 2 4 . 5 7 5 | 4 - - - - . . . | 7 . 5 7 . 9 7 5 | 4 . . 5 7 5 4 . | 2 4 2 0 -1 0 2 -1 | 0 - - - . . . .',B:'9 - 7 5 9 - 7 5 | 7 - - - - . 5 7 | 9 - 10 9 7 - 5 4 | 5 - - - - . . . | 4 5 4 2 4 5 7 5 | 9 7 5 4 5 4 2 0 | 2 . 4 . 2 . -1 . | 0 - - - . . . .',a:['0 . 5 4 0 . 5 2','0 . 5 4 2 . 4 2','-2 . 3 2 -2 . 3 0','-1 . 4 2 -1 . 2 1']},
+ peach:{n:'落花',ar:7,bpm:96,sc:GO,rt:-2,f:'A-BAB',ld:'dxzd',r:DRB,A:'7 - 5 4 5 - 4 2 | 4 - - 5 4 - - . | 2 - 4 5 7 - 9 7 | 5 - - - - . . . | 7 - 5 4 5 - 7 9 | 10 - - 9 7 - - . | 5 - 7 5 4 2 1 2 | 0 - - - - . . .',B:'9 9 10 9 7 - 5 - | 7 7 9 7 5 - 4 - | 5 5 7 5 4 - 2 - | 4 - - - - . . . | 0 2 4 5 7 - 5 - | 4 5 7 9 10 - 9 - | 7 - 5 - 4 2 1 - | 0 - - - - . . .',a:['0 4 5 7 9 7 5 4','-2 2 5 4 7 5 4 2','-1 3 4 6 8 6 4 3','0 4 5 7 5 4 2 4']},
+ boss:{n:'斷江',bs:1,bpm:134,sc:YU,f:'AABA-B',ld:'zpxe',dbl:1,r:DRE,A:'5 5 . 5 7 5 4 . | 5 5 . 7 9 7 5 . | 10 - 9 7 9 - 7 5 | 7 5 4 2 4 - - . | 5 5 . 5 7 5 4 . | 7 7 . 9 10 9 7 . | 12 - 10 9 10 - 9 7 | 5 - - . 5 5 5 .',B:'9 . 9 10 12 . 10 9 | 10 . 10 9 7 5 7 . | 9 . 9 10 12 . 10 12 | 14 - 12 10 12 - - . | 7 7 5 7 9 9 7 9 | 10 9 7 5 7 5 4 2 | 4 4 5 5 7 7 9 9 | 10 - - . 5 5 5 .',a:['0 0 5 0 4 0 5 2','0 0 5 0 7 5 4 2','-2 -2 3 -2 2 -2 3 0','-1 -1 4 -1 2 4 1 -1']},
+ boss2:{n:'問心',bs:1,bpm:132,m:6,sc:YU,rt:-4,f:'AAB-AB',ld:'epxe',dbl:1,r:DRF,A:'0 0 2 0 4 2 | 0 0 2 0 5 4 | 7 - 5 4 5 4 | 2 - - 0 0 . | 0 0 2 0 4 2 | 5 5 7 5 9 7 | 10 - 9 7 5 4 | 5 - - 5 5 .',B:'12 - - 10 - 9 | 10 - - 9 - 7 | 9 - - 7 - 5 | 7 5 4 5 - . | 4 5 7 4 5 7 | 5 7 9 5 7 9 | 10 9 7 5 4 2 | 0 - - 0 0 .',a:['0 5 4 0 5 2','0 5 4 0 7 5','-2 3 2 -2 3 0','-1 4 2 -1 4 1']},
+ boss3:{n:'天劫',bs:1,bpm:140,sc:XI,rt:-5,f:'AB-AAB',ld:'pezx',dbl:1,r:DRE,A:'5 . 5 6 5 . 8 . | 5 . 5 6 8 9 8 . | 10 - 9 8 6 - 5 6 | 5 - - . 5 5 5 . | 5 . 5 6 5 . 10 . | 10 . 10 11 10 9 8 . | 13 - 12 11 10 9 8 6 | 5 - - . 5 5 5 .',B:'10 - - 9 8 - 7 - | 8 - - 7 5 - - . | 7 - - 6 5 - 3 - | 5 - - - . . . . | 5 6 5 3 5 6 7 6 | 8 7 5 6 5 3 1 3 | 5 5 8 8 7 7 6 6 | 5 - - . 5 5 5 .',a:['0 0 5 0 3 0 5 1','0 0 5 0 3 5 3 1','-2 -2 3 -2 1 -2 3 0','0 0 5 3 0 3 1 0']}};
+for(const k in SONG){const s=SONG[k];s.m=s.m||8;s.k=k;for(const q of'AB')s[q]=s[q].split('|').map(b=>b.trim().split(/\s+/));s.a=s.a.map(b=>b.split(' '));s.bars=[];let p=0;for(const c of s.f){const n=c==='-'?4:8;for(let b=0;b<n;b++)s.bars.push([c,b,c==='-'?-1:p]);if(c!=='-')p++}s.N=s.bars.length*s.m}
+const pit=(s,d,o=0)=>220*2**((s.sc[((d%5)+5)%5]+(s.rt||0)+12*(Math.floor(d/5)+o))/12);
+// pv 是設定頁試聽的曲子
+const MU={k:'',i:0,t:0,lv:0,pv:'',n:0,hk:'home',lf:0};
+function lead(s,q,t,d,l,v){const f=pit(s,d);if(q==='x')xiao(t,f,l*.98,.16*v);else if(q==='d')xiao(t,f*(f<420?2:1),l*.94,.12*v);else if(q==='e'){erhu(t,f,l*.98,.085*v,MU.lf);MU.lf=f}else if(q==='p')pipa(t,f,l,.5*v);else zheng(t,f,.4*v,AU.mus,l>.5?2:0);if(q!=='e')MU.lf=0}
+// 排好接下來的音。lv 越高，鼓和伴奏越密；cy 是這首曲子第幾遍，第二遍起換主奏
+function playStep(s,i,t,lv,cy){const st=30/s.bpm,m=s.m,j=i%m,[c,b,p]=s.bars[(i/m|0)%s.bars.length],war=!s.h,A=s.a[(c==='B'?b+2:b)%4][j],a=A==='.'?null:+A,half=m/2;
+ if(a!==null)if(war){zheng(t,pit(s,a,s.bs?-1:0),j%half?.2:.34);if(lv>0&&j%2)zheng(t+st/2,pit(s,a+5),.09)}else if(j%2===0||a>3)zheng(t,pit(s,a),j?.2:.32);
+ if(s.bk==='b'&&j===0&&b%2===0)bell(t,pit(s,(a||0)+5),.05);
+ if(c!=='-'){const n=s[c][b][j];if(n!=='.'&&n!=='-'){let l=1;while(j+l<m&&s[c][b][j+l]==='-')l++;const q=s.ld[(p+cy*2)%s.ld.length],d=+n;lead(s,q,t,d,l*st,1);if(s.dbl||(lv>1&&q!=='z'))zheng(t,pit(s,d),.24);
+   // 第二遍起偶爾加裝飾音與高八度的回聲
+   if(cy&&q==='z'&&l>1&&Math.random()<.35)zheng(t-.06,pit(s,d+1),.16);if(cy&&l>2&&Math.random()<.3)zheng(t+st*1.5,pit(s,d+5),.1)}else if(n==='.')MU.lf=0}
+ else if(!war&&b%2&&j%2===0)zheng(t,pit(s,(a||0)+5),.14);
+ if(war){const D=s.r[c==='-'?2:lv][j];if(D==='x')drum(t,.48);else if(D==='o')drum(t,lv>1?.26:.21);if((lv>0||c==='-')&&j%2===0)stick(t+st,.05);if(b===0&&j===0)gong(t,.08);if(c==='-'&&b===3&&j>=half)drum(t+st/2,.3)}}
+const songs=f=>Object.keys(SONG).filter(k=>f(SONG[k])),HSONG=songs(s=>s.h),WSONG=songs(s=>!s.h&&!s.bs);
+// 現在該放哪一首：試聽 ＞ 妖王 ＞ 玩家指定 ＞ 跟著地圖
+function songNow(){if(mode!=='home'&&mode!=='end'&&G){const g=G;if(g.boss)return g.boss.boss===1?'boss':g.area===4||g.lv0>9?'boss3':'boss2';const w=SV.mw||'auto';if(SONG[w])return w;if(w==='mix')return g.sg||(g.sg=WSONG[Math.random()*WSONG.length|0]);return WSONG.find(k=>SONG[k].ar===g.area)||'war'}
+ if(MU.pv)return MU.pv;const h=SV.mh||'auto';return SONG[h]?h:MU.hk}
+function musicTick(){if(!AC||AC.state!=='running')return;setMusic();if(!SV.mus)return;const g=mode!=='home'&&mode!=='end'&&G,k=songNow(),lv=g?g.t>185?2:g.t>60?1:0:MU.pv?1:0,now=AC.currentTime;
+ if(MU.k!==k||MU.t<now-.5){MU.k=k;MU.i=0;MU.n=0;MU.lf=0;MU.t=Math.max(Math.min(MU.t,now+.4),now+.08);if(SONG[k].bs)gong(now+.05,.2)}
+ while(MU.t<now+.35){const s=SONG[MU.k];playStep(s,MU.i,MU.t+rr(0,.006),lv,MU.n);MU.t+=30/s.bpm;if(++MU.i>=s.N){MU.i=0;MU.n++;if(s.h&&!MU.pv&&!SONG[SV.mh]){const o=HSONG.filter(x=>x!==MU.hk);MU.hk=MU.k=o[Math.random()*o.length|0];MU.n=0;MU.t+=1.2}}}}
 setInterval(musicTick,110);
 function setMusic(){if(!AC)return;const v=SV.mus?(mode==='pause'||mode==='pick'?.3:.62):0;AU.mus.gain.setTargetAtTime(v,AC.currentTime,.25)}
 function wake(){try{if(!AC){AC=new(window.AudioContext||webkitAudioContext)();setupAudio(AC)}if(AC.state!=='running')AC.resume();setMusic()}catch{}}

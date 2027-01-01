@@ -70,7 +70,7 @@ function meDraw(c){const g=G;if(!g.me)return;const t=g.time||0;
 function meFx(c){const g=G;if(g.me)for(const f of g.mfx){c.save();VA=1;CP=0;f.dw(c,1-f.t/f.T);c.restore();c.globalAlpha=1}}
 
 // ---- 結算 ----
-function meEnd(g,win,first){const m=SV.me;if(!m)return[];const t=g.t|0,x=Math.round((t/5+g.kills/12)*(1+.25*g.area)+(win?40+8*g.lv0:0)+(first?60:0)),b=win?12:t>=150?6:t>=60?3:0,l0=boL(g.ch);m.x+=x;m.b[g.ch]=boX(g.ch)+b;const l1=boL(g.ch),o=[`修為 +${x}${b?`，和${CHARS[g.ch].n}的情誼 +${b}`:''}`];
+function meEnd(g,win,first){const m=SV.me;if(!m)return[];const t=g.t|0,x=Math.round((t/5+g.kills/12)*(1+.25*RK[g.area])+(win?40+8*g.lv0:0)+(first?60:0)),b=win?12:t>=150?6:t>=60?3:0,l0=boL(g.ch);m.x+=x;m.b[g.ch]=boX(g.ch)+b;const l1=boL(g.ch),o=[`修為 +${x}${b?`，和${CHARS[g.ch].n}的情誼 +${b}`:''}`];
  if(l1>l0){SV.tick+=3;o.push(`和${CHARS[g.ch].n}的情誼升到${CN[l1-1]}階，得到 3 支仙緣籤。${BTALE[g.ch+l1]?'卷軸裡多了一段往事。':''}`)}return o}
 
 // ---- 介面：修煉頁的「自身」 ----
@@ -101,7 +101,7 @@ function promote(){const m=SV.me,r=meR(m);SFX.rare();over(`<h2>${RKN[r+1]}</h2><
 function gift9(){if(!SV.me)return;SV.me.x+=30000;for(const c in CHARS)SV.me.b[c]=boX(c)+220;note='修為與情誼到手，去「修煉」的「自身」看看'}
 
 // ---- 取名與選人 ----
-function makeMe(edit,done){let s=edit&&SV.me?SV.me.s:'g';over(`<div class="sheet mk"><h2>${edit?'改名或換人':'你是誰？'}</h2><p>${edit?'進度都會保留。':'你是師父最小的徒弟。'}</p><div class="mk2">${[['g','jg','小師妹'],['b','jb','小師弟']].map(([a,k,n])=>`<button data-s="${a}" aria-pressed="${s===a}"><img src="img/${k}-st.webp" alt=""><b>${n}</b></button>`).join('')}</div><label>名字<input id="men" maxlength="6" autocomplete="off" enterkeyhint="done" placeholder="阿墨" value="${edit&&SV.me?esc(SV.me.n):''}"></label><p class="tip">最多六個字，只存在這支手機裡。</p><button class="go" data-a="ok">${edit?'就這樣':'入畫'}</button>${edit?'<button class="go alt" data-a="x">返回</button>':''}</div>`);
+function makeMe(edit,done){let s=edit&&SV.me?SV.me.s:'g';over(`<div class="sheet mk"><h2>${edit?'改名或換人':'你是誰？'}</h2><p>${edit?'進度都會保留。':'你是師父最小的徒弟。'}</p><div class="mk2">${[['g','jg','小師妹'],['b','jb','小師弟']].map(([a,k,n])=>`<button data-s="${a}" aria-pressed="${s===a}"><img src="img/${k}-st.webp" alt=""><b>${n}</b></button>`).join('')}</div><label>名字<input id="men" maxlength="6" autocomplete="off" enterkeyhint="done" placeholder="阿墨" value="${edit&&SV.me?esc(SV.me.n):''}"></label><p class="tip">最多六個字，只存在這支手機裡。</p><button class="go" data-a="ok">${edit?'就這樣':'就叫這個名字'}</button>${edit?'<button class="go alt" data-a="x">返回</button>':''}</div>`);
  const pt=()=>$('ov').querySelectorAll('[data-s]').forEach(b=>{const o=b.dataset.s===s;b.classList.toggle('on',o);b.setAttribute('aria-pressed',o)});pt();
  $('men').onkeydown=e=>{e.stopPropagation();if(e.key==='Enter'&&!e.isComposing)e.target.blur()};$('men').onkeyup=e=>e.stopPropagation();
  $('ov').onclick=e=>{const b=e.target.closest('button');if(!b||performance.now()<lock)return;if(b.dataset.s){s=b.dataset.s;SFX.ui();return pt()}if(b.dataset.a==='x')return closeOv();
@@ -115,6 +115,6 @@ const first1=()=>SV.me&&SV.me.first||'qing',
  GOIN={qing:['mo','li','yan'],mo:['qing','li','yan'],li:['mo','qing','yan'],yan:['mo','qing','li']},
  joinT=c=>{const i=GOIN[first1()].indexOf(c);return i<0?'':`破${AREAS[i].n}第五關，就會和你同行`},
  SAYG={qing:'跟緊我。你只要看著前面。',mo:'不急，我們一邊走一邊畫。',li:'走走走！一個人吃飯多沒意思！',yan:'我走前面，你踩著我的腳印。'};
-function pickGuide(done){let s='';const C=CHARS;over(`<div class="sheet gd"><h2>誰來帶路？</h2><p>先找到哪一位，由你決定。其他三位會在路上慢慢遇見。</p><div class="gd4">${Object.keys(C).map(c=>`<button data-c="${c}" aria-pressed="false"><img src="img/${c}-st.webp" alt=""><b>${C[c].n}</b><small>${SRT[c]}・${C[c].r}</small></button>`).join('')}</div><p class="gds"></p><button class="go" data-a="ok" disabled>先選一位</button></div>`);
- const O=$('ov');O.onclick=e=>{const b=e.target.closest('button');if(!b||b.disabled||performance.now()<lock)return;if(b.dataset.c){s=b.dataset.c;SFX.ui();O.querySelectorAll('[data-c]').forEach(x=>{const o=x===b;x.classList.toggle('on',o);x.setAttribute('aria-pressed',o)});O.querySelector('.gds').innerHTML=`「${SAYG[s]}」<br><small>${C[s].way}</small>`;const k=O.querySelector('[data-a]');k.disabled=false;k.textContent=`請${C[s].n}帶路`;return}
+function pickGuide(done){let s='';const C=CHARS;over(`<div class="sheet gd"><h2>這個人是──</h2><p>留在燈下的是誰，由你決定。其他三位都在畫裡，路上會慢慢找到。</p><div class="gd4">${Object.keys(C).map(c=>`<button data-c="${c}" aria-pressed="false"><img src="img/${c}-st.webp" alt=""><b>${C[c].n}</b><small>${SRT[c]}・${C[c].r}</small></button>`).join('')}</div><p class="gds"></p><button class="go" data-a="ok" disabled>看清楚是誰</button></div>`);
+ const O=$('ov');O.onclick=e=>{const b=e.target.closest('button');if(!b||b.disabled||performance.now()<lock)return;if(b.dataset.c){s=b.dataset.c;SFX.ui();O.querySelectorAll('[data-c]').forEach(x=>{const o=x===b;x.classList.toggle('on',o);x.setAttribute('aria-pressed',o)});O.querySelector('.gds').innerHTML=`「${SAYG[s]}」<br><small>${C[s].way}</small>`;const k=O.querySelector('[data-a]');k.disabled=false;k.textContent=`是${C[s].n}！`;return}
   if(b.dataset.a){SV.me.first=s;SV.chars=[s];SV.fav=s;useC(s);save();SFX.rare();O.onclick=null;closeOv();done&&done()}}}
