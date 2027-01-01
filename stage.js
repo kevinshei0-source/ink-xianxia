@@ -18,7 +18,7 @@ function stageStep(dt){const g=G,t=g.time||0;
  if((g.spT-=dt)<=0&&!g.spr){const a=rnd(TAU);g.spr={x:g.x+Math.cos(a)*150,y:g.y+Math.sin(a)*190,t:16,r:56};g.spT=75;ban('回春泉湧出','站進泉裡就會回血','sm')}
  const s=g.spr;if(s){s.t-=dt;if(D2(s.x,s.y,g.x,g.y)<s.r**2)g.hp=Math.min(g.hpMax,g.hp+g.hpMax*.05*dt);if(s.t<=0)g.spr=null}}
 // 致命傷時依序：護心詞條、神魂歸位、續命丹。回傳 1 代表活下來
-function saved(){const g=G,t=g.time||0,A=Math.min(80,g.A.heart||0),up=(f,a,b)=>{g.hp=g.hpMax*f;g.inv=2.5;ban(a,b);g.eb.length=0;near(g.x,g.y,190,e=>hit(e,60,{raw:1,kb:90}));g.fx.push({k:'ring',x:g.x,y:g.y,r:190,t:.6,T:.6});return 1};
+function saved(){if(meSave())return 1;const g=G,t=g.time||0,A=Math.min(80,g.A.heart||0),up=(f,a,b)=>{g.hp=g.hpMax*f;g.inv=2.5;ban(a,b);g.eb.length=0;near(g.x,g.y,190,e=>hit(e,60,{raw:1,kb:90}));g.fx.push({k:'ring',x:g.x,y:g.y,r:190,t:.6,T:.6});return 1};
  if(A&&!(g.hrT>t)&&Math.random()*100<A){g.hrT=t+45;return up(.2,'護心','留住最後一口氣')}
  if(g.rev>0){g.rev--;return up(.5,'神魂歸位',g.rev?`還能再用 ${g.rev} 次`:'次數已經用完')}
  if(g.pill>0){g.pill--;onPill();return up(.45,'續命丹',g.pill?`還帶著 ${g.pill} 顆`:'最後一顆也用掉了')}return 0}

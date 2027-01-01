@@ -28,7 +28,7 @@ const DAY=[['run','打完兩局',2,3,40],['kill','斬妖 1500 隻',1500,3,40],['
 function did(k,n=1){const d=dy();d.p[k]=(d.p[k]||0)+n}
 const dOk=i=>{const d=dy();return !d.g[i]&&(d.p[DAY[i][0]]||0)>=DAY[i][2]},dAll=()=>{const d=dy();return !d.g.all&&DAY.every((_,i)=>d.g[i])};
 // ---- 仙途：一路往上的長期目標 ----
-const WAY=[['clr','破關',clr,[3,5,8,10,13,15,20,25,30,35,40,45,50],n=>`破 ${n} 個小關`],['kt','斬妖',()=>SV.kt||0,[3e3,1e4,3e4,6e4,1e5,2e5],n=>`總共斬妖 ${n}`],['tm','淬鍊',tmSum,[4,20,40,60,80,100,120],n=>`淬鍊合計 ${n} 級`],['vein','靈脈',()=>SV.vein,[4,8,12,16,20],n=>`打通 ${n} 個穴位`],['fb','法器',()=>SV.fb.length,[3,8,15,25],n=>`收集 ${n} 件法器`]],
+const WAY=[['clr','破關',clr,[3,5,8,10,13,15,20,25,30,35,40,45,50],n=>`破 ${n} 個小關`],['kt','斬妖',()=>SV.kt||0,[3e3,1e4,3e4,6e4,1e5,2e5],n=>`總共斬妖 ${n}`],['tm','淬鍊',tmSum,[4,20,40,60,80,100,120],n=>`淬鍊合計 ${n} 級`],['vein','靈脈',()=>SV.vein,[4,8,12,16,20],n=>`打通 ${n} 個穴位`],['fb','法器',()=>SV.fb.length,[3,8,15,25],n=>`收集 ${n} 件法器`],['me','修行',()=>SV.me?SV.me.l:0,[3,9,18,27,36,45,54],n=>`自身修到第 ${n} 層`]],
  wayAt=k=>SV.way[k]||0,wNow=w=>w[3][wayAt(w[0])],wOk=w=>wNow(w)!==undefined&&w[2]()>=wNow(w),wPay=w=>[3+Math.min(5,wayAt(w[0])),60+40*wayAt(w[0])];
 const taskDot=()=>SV.runs>0&&(DAY.some((_,i)=>dOk(i))||dAll()||WAY.some(wOk));
 const tRow=(n,a,b,t,g,key,ok,dn)=>`<div class="tk ${dn?'dn':''}"><div><b>${n}</b><i class="bar"><i style="width:${Math.min(100,a/b*100)}%"></i></i><small>${Math.min(a,b)}／${b}　得 ${t} 籤${g?`、${g} 靈石`:''}</small></div><button data-k="${key}" ${ok?'':'disabled'}>${dn?'已領':ok?'領取':'進行中'}</button></div>`;
@@ -41,13 +41,16 @@ function taskView(msg=''){const d=dy(),any=taskDot();over(`<div class="sheet"><h
   if(!T)return;SV.tick+=T;SV.gold+=g;SV.stone+=st;SFX.rare();save();const y=$('ov').scrollTop;taskView(`得到 ${T} 籤${g?`、${g} 靈石`:''}${st?`、${st} 洗練石`:''}`);$('ov').scrollTop=y}}
 
 // ---- 首頁「下一步」：挑現在最值得做的一件事，點了直接過去 ----
-const toBag=p=>()=>{pg=p;ssel=null;$('bag').scrollTop=0;show('bag')},toCave=p=>()=>{cv1=p;$('cave').scrollTop=0;show('cave')};
+const toBag=p=>()=>{pg=p;ssel=null;$('bag').scrollTop=0;show('bag')},toSelf=p=>()=>{cv1='self';sf=p;$('cave').scrollTop=0;show('cave')},toCave=p=>()=>{cv1=p;$('cave').scrollTop=0;show('cave')};
 function nextStep(){const a=SV.area,n=stCur(),rc=ST_REC[a][n-1],pw=statOf(eqOut()).pw;
  if(TSL.some(s=>bestOf(s)!==byId(SV.on[s])))return['行囊裡有更強的裝備','一鍵裝上',()=>{wearBest();SFX.rare();save();show('who')},'bag'];
  if(SV.sp>0&&starN(SV.ch)<6)return['有命星可以點亮','去點亮',toBag('star'),'bag'];
  if(canForge(SV.ch))return[`「${RL[SV.ch].n}」可以升階`,'去升階',toBag('relic'),'bag'];
  if(canClaim())return['山河圖有寶箱沒開','去開啟',()=>mapView([0,1,2,3,4].find(i=>chSt(i).includes(1))),'who'];
  if(taskDot())return['功課完成了，有獎勵','去領取',()=>taskView()];
+ if(canPro())return[`可以晉升「${RKN[meR(SV.me)+1]}」了`,'去晉升',toSelf('pro'),'cave'];
+ if(canLay())return['修為夠了，可以精進','去修行',toSelf('pro'),'cave'];
+ if(ptFree()>0)return[`有 ${ptFree()} 點道點沒用`,'去悟道',toSelf('dao'),'cave'];
  if(canVein())return['靈石夠打通下一個穴位','去修煉',toCave('vein'),'cave'];
  if(idHr()>=8)return['靜修快滿了','去收下',()=>idleView()];
  if(SV.tick>9)return[`有 ${SV.tick} 支仙緣籤`,'去求籤',()=>{$('fate').scrollTop=0;show('fate')},'fate'];
@@ -57,8 +60,8 @@ function nextStep(){const a=SV.area,n=stCur(),rc=ST_REC[a][n-1],pw=statOf(eqOut(
  const w=WAY.filter(w=>wNow(w)!==undefined).sort((x,y)=>y[2]()/wNow(y)-x[2]()/wNow(x))[0];
  return w?[`目標：${w[4](wNow(w))}（${Math.min(w[2](),wNow(w))}）`,'看功課',()=>taskView()]:['所有目標都完成了','看功課',()=>taskView()]}
 let NX=null;const nextBar=()=>{return `<button class="nxt" data-j="next"><i>下一步</i><span>${NX[0]}</span><b>${NX[1]} ›</b></button>`};
-const sideBtns=()=>SV.runs>0?`<button data-j="task">${ico('scroll')}<b>功課</b>${taskDot()?'<u></u>':''}</button><button data-j="idle">${ico('vein')}<b>靜修</b>${idHr()>=8?'<u></u>':''}</button>`:'';
-function goNext(k){if(k==='next')return NX&&NX[2]();if(k==='task')return taskView();if(k==='idle')return idleView()}
+const sideBtns=()=>SV.runs>0?`${SV.me?`<button data-j="me"><i class="ic" style="background:url(img/${'jg'===meK()?'jg-f':'jb-f'}.webp) center/cover"></i><b>${esc(SV.me.n)}</b>${meDot()?'<u></u>':''}</button>`:''}<button data-j="task">${ico('scroll')}<b>功課</b>${taskDot()?'<u></u>':''}</button><button data-j="idle">${ico('vein')}<b>靜修</b>${idHr()>=8?'<u></u>':''}</button>`:'';
+function goNext(k){if(k==='next')return NX&&NX[2]();if(k==='me')return toSelf('pro')();if(k==='task')return taskView();if(k==='idle')return idleView()}
 
 // ---- 戰力變化：同一位角色的戰力一變就顯示差多少 ----
 let PW0=null,pwT=0;function powTip(){const c=SV.ch,p=statOf(eqOut()).pw,o=PW0;PW0={c,p};if(!o||o.c!==c||o.p===p||mode==='play')return;const d=p-o.p,e=$('pwt');e.innerHTML=`<small>戰力</small><b>${p}</b><i>${d>0?'+':'−'}${Math.abs(d)}</i>`;e.className='';void e.offsetWidth;e.className='on'+(d<0?' dn':'');clearTimeout(pwT);pwT=setTimeout(()=>e.className='',1900)}

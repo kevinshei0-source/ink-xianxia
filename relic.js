@@ -53,10 +53,10 @@ const rmark=(r=110)=>{const b=G.boss;if(b&&!b.sub&&!b.dead)return b;const q=crow
 const inLine=(x,y,a,l,w,f)=>{const c=Math.cos(a),s=Math.sin(a);near(x+c*l/2,y+s*l/2,l/2+w,e=>{const u=e.x-x,v=e.y-y,p=u*c+v*s;if(p>-e.r&&p<l+e.r&&Math.abs(v*c-u*s)<w+e.r)f(e)})};
 
 // ---- 青霜：劍匣 ----
-function boxIn(x,y){const g=G;if(g.rv>=12||!rgap('in',rk(2)?.3:.42))return;rfx({t:.32,x,y,dw(c,u){const a=Math.atan2(g.y-30-y,g.x-x);c.translate(lerp(x,g.x,u*u),lerp(y,g.y-30,u*u));c.rotate(a);c.globalAlpha=.75*(1-u*.5);CP='self';mid(c,'fx1',0,50)},end(){g.rv=Math.min(12,g.rv+1)}})}
-function openBox(){const g=G,q=closest(12,g.x,g.y,620);if(!q.length)return 0;g.rv=0;g.rsh=0;rban('開匣','十二劍出鞘');SFX.act();g.shake=Math.max(g.shake,5);const d=RD()*.95,o=-Math.PI/2;
- rfx({t:.5,dw(c,u){c.translate(g.x,g.y-34);c.globalAlpha=Math.min(1,(1-u)*2)*.9;CP='self';for(let i=0;i<12;i++){c.save();c.rotate(o+(i-5.5)*.2);c.translate(44+40*Math.min(1,u*3),0);mid(c,'fx2',0,62);c.restore()}}});
- for(let i=0;i<12;i++)later(.16+i*.045,()=>{const b=g.boss&&!g.boss.sub&&i%2?g.boss:q[i%q.length];shoot({k:'sw',rl:1,x:g.x+(i-5.5)*9,y:g.y-44,a:o+(i-5.5)*.2,v:560,d,pc:6,hm:b,r:15,L:5,t:1.9,cut:1,rh:.5})});
+function boxIn(x,y){const g=G;if(g.rv>=12||!rgap('in',rk(2)?.3:.42))return;rfx({t:.32,x,y,dw(c,u){const[ox,oy]=ornAt(),a=Math.atan2(oy-y,ox-x);c.translate(lerp(x,ox,u*u),lerp(y,oy,u*u));c.rotate(a);c.globalAlpha=.75*(1-u*.5);CP='self';mid(c,'fx1',0,50)},end(){g.rv=Math.min(12,g.rv+1)}})}
+function openBox(){const g=G,q=closest(12,g.x,g.y,620);if(!q.length)return 0;g.rv=0;g.rsh=0;rban('開匣','十二劍出鞘');ornPlay();SFX.act();g.shake=Math.max(g.shake,5);const d=RD()*.95,o=-Math.PI/2;
+ rfx({t:.5,dw(c,u){const[ox,oy]=ornAt();c.translate(ox,oy-14);c.globalAlpha=Math.min(1,(1-u)*2)*.9;CP='self';for(let i=0;i<12;i++){c.save();c.rotate(o+(i-5.5)*.2);c.translate(44+40*Math.min(1,u*3),0);mid(c,'fx2',0,62);c.restore()}}});
+ for(let i=0;i<12;i++)later(.16+i*.045,()=>{const b=g.boss&&!g.boss.sub&&i%2?g.boss:q[i%q.length];shoot({k:'sw',rl:1,x:ornAt()[0]+(i-5.5)*5,y:ornAt()[1]-26,a:o+(i-5.5)*.2,v:560,d,pc:6,hm:b,r:15,L:5,t:1.9,cut:1,rh:.5})});
  const B=g.box.filter(k=>NS[k]);B.forEach((k,i)=>later(.1+i*.3,()=>{let z=k;if(k==='chunjun'){const a=B.filter(x=>x!==k);z=a.length?one0(a):0}nsword(k,z)}));
  if(rk(5))later(.45,swordRing);return 1}
 const one0=a=>a[Math.random()*a.length|0];
@@ -81,7 +81,7 @@ function nsword(k,z){const g=G,A=g.S.area,D=RD(),I=NS[k].i,m=rmark();if(!m)retur
 
 // ---- 燕歸塵：刀鞘 ----
 function blade(v){const g=G;g.rv=Math.min(rk(3)?2:1,g.rv+v)}
-function draw1st(){const g=G,A=g.S.area,r=235*A,m=rmark()||closest(1)[0];if(!m||D2(m.x,m.y,g.x,g.y)>(r+30)**2&&!near2s(r))return 0;const t=D2(m.x,m.y,g.x,g.y)>(r+30)**2?closest(1)[0]:m,a=Math.atan2(t.y-g.y,t.x-g.x),x=g.x,y=g.y,two=rk(3);g.rv=0;rban('拔刀',two?'十字斷嶽':'藏鋒一斬');g.stop=Math.max(g.stop,.09);g.shake=Math.max(g.shake,9);if(rk(2))g.inv=Math.max(g.inv,.8);SFX.act();
+function draw1st(){const g=G,A=g.S.area,r=235*A,m=rmark()||closest(1)[0];if(!m||D2(m.x,m.y,g.x,g.y)>(r+30)**2&&!near2s(r))return 0;const t=D2(m.x,m.y,g.x,g.y)>(r+30)**2?closest(1)[0]:m,a=Math.atan2(t.y-g.y,t.x-g.x),x=g.x,y=g.y,two=rk(3);g.rv=0;ornPlay();rban('拔刀',two?'十字斷嶽':'藏鋒一斬');g.stop=Math.max(g.stop,.09);g.shake=Math.max(g.shake,9);if(rk(2))g.inv=Math.max(g.inv,.8);SFX.act();
  const cut=(a,d,echo)=>{let n=0;SFX.slash();chipIn(x,y,r,9);near(x,y,r,e=>{let q=Math.atan2(e.y-y,e.x-x)-a;q=Math.atan2(Math.sin(q),Math.cos(q));if(Math.abs(q)<1.5||D2(e.x,e.y,x,y)<60*60){rhit(e,d*(e.boss?3:1),{kb:two?0:16});if(e.dead)n++;else if(two&&!e.boss)e.ho=Math.max(e.ho||0,1)}});slashFx(x,y,a,r,echo);return n};
  let n=cut(a,RD()*(two?4.6:4.4));const fin=()=>{if(rk(4)&&n>4&&g.dk<1){sip(1);heal(g.hpMax*.04)}};
  if(two)later(.16,()=>{n+=cut(a+.9,RD()*4.6);fin()});else fin();
@@ -91,7 +91,7 @@ const near2s=r=>{let n=0;near(G.x,G.y,r,()=>n++);return n};
 function slashFx(x,y,a,r,echo){rfx({t:.5,dw(c,u){const e=1-(1-Math.min(1,u*3))**2;c.translate(x+Math.cos(a)*r*.36*e,y-10+Math.sin(a)*r*.36*e);c.rotate(a-Math.PI/4);c.globalAlpha=Math.min(1,(1-u)*2)*(echo?.8:1);CP=0;mid(c,'rl',8,r*1.75*(.72+.3*e))}})}
 
 // ---- 書白：山海圖卷 ----
-function beast(k,x=G.x,y=G.y){const g=G;if(!k){const s=g.bst.filter(b=>!b.big);if(s.length>2)return 0}g.bst.push({big:k?1:0,k:g.ink0,x:x+rnd(-30,30),y:y+rnd(-20,20),t:k?16:15,cd:.3,go:0,a:0,f:g.face,hs:new Set(),b:g.time||0});ink(x,y-10,12,170);SFX.tal();if(!k)rban('收妖入畫','墨狼出卷');else ban('窮奇出卷','替你引開妖怪','sm');return 1}
+function beast(k,x=ornAt()[0],y=G.y){const g=G;if(!k){const s=g.bst.filter(b=>!b.big);if(s.length>2)return 0}g.bst.push({big:k?1:0,k:g.ink0,x:x+rnd(-30,30),y:y+rnd(-20,20),t:k?16:15,cd:.3,go:0,a:0,f:g.face,hs:new Set(),b:g.time||0});ornPlay();ink(x,y-10,12,170);SFX.tal();if(!k)rban('收妖入畫','墨狼出卷');else ban('窮奇出卷','替你引開妖怪','sm');return 1}
 function beastStep(dt){const g=G,D=RD(),fast=rk(4)&&g.frz>0;g.tq=null;
  for(const b of g.bst){b.t-=dt;if(b.big&&!b.out)g.tq=b;if(b.t<=0){if(!b.out){b.out=1;ink(b.x,b.y-10,14,190);if(rk(3)){const R=82*g.S.area;jail(b.x,b.y,R,2.6,D*.3,3);g.pools.at(-1).rl=1}}continue}
   b.cd-=dt*(fast?3:1);const r=b.big?52:34;
@@ -103,13 +103,13 @@ function beastStep(dt){const g=G,D=RD(),fast=rk(4)&&g.frz>0;g.tq=null;
  g.bst=g.bst.filter(b=>b.t>0)}
 function beastDraw(c,b,t){const go=b.go>0,z=b.big?128:82,w=go||b.mv?Math.abs(Math.sin(t*13+b.b))*5:Math.sin(t*3)*1.5;CP=0;c.save();c.translate(b.x,b.y+4);c.globalAlpha=.55;c.strokeStyle='#2f8f83';c.lineWidth=2;c.beginPath();c.ellipse(0,0,z*.3,z*.1,0,0,TAU);c.stroke();c.translate(0,-z*.33-w);c.scale(b.f,1);if(go)c.rotate(-.1);c.globalAlpha=Math.min(1,b.t,(t-b.b)*4);mid(c,'rl',b.big?5:6,z);c.restore();c.globalAlpha=1}
 // 墨蛟橫掃全場
-function inkDragon(){const g=G,f=Math.random()<.5?1:-1,y=g.y,l=W/2+230,x0=g.x-f*l,hs=new Set(),D=RD();let x=x0;ban('墨蛟入畫','橫掃全場','sm');SFX.boss();g.shake=Math.max(g.shake,7);
+function inkDragon(){const g=G,f=Math.random()<.5?1:-1,y=g.y,l=W/2+230,x0=g.x-f*l,hs=new Set(),D=RD();let x=x0;ban('墨蛟入畫','橫掃全場','sm');ornPlay();SFX.boss();g.shake=Math.max(g.shake,7);
  rfx({t:1.7,up(){const u=1-this.t/this.T;x=x0+f*l*2*u;const Y=y+Math.sin(u*9)*46;near(x,Y,150,e=>{if(hs.has(e.id))return;hs.add(e.id);rhit(e,D*(e.boss?9:4.5),{kb:20,a:f>0?0:Math.PI});if(!e.boss)e.ho=1});for(const b of g.eb)if(D2(b.x,b.y,x,Y)<170**2)b.t=0},dw(c,u){c.translate(x,y+Math.sin(u*9)*46-20);c.scale(f,1);c.rotate(Math.cos(u*9)*.16);c.globalAlpha=Math.min(1,u*9,(1-u)*9)*.95;CP=0;mid(c,'rl',7,400)}})}
 
 // ---- 赤璃：五行靈環 ----
 function element(x){const g=G,p=g.lel;g.lit[x]=1;g.lel=x;if(p>=0&&p!==x&&rgap('rx',1.9)){const s=(x-p+5)%5;react(s<3?p:x)}
  if(g.lit.every(Boolean)){if(!rk(5)){g.lit=[0,0,0,0,0];g.lit[x]=1}else if(rgap('gy',8)){g.lit=[0,0,0,0,0];unite()}}}
-function react(i,quiet){const g=G,A=g.S.area,D=RD()*.72;g.rx[i]=1;const n=(i+1)%5,q=closest(9,g.x,g.y,420);if(!q.length)return;if(!quiet)rban(RX[i][0],RX[i][1]);const at=j=>q[j%q.length],m=rmark()||at(0);
+function react(i,quiet){const g=G,A=g.S.area,D=RD()*.72;g.rx[i]=1;ornPlay();const n=(i+1)%5,q=closest(9,g.x,g.y,420);if(!q.length)return;if(!quiet)rban(RX[i][0],RX[i][1]);const at=j=>q[j%q.length],m=rmark()||at(0);
  if(i===0){SFX.fire();let p=m.hp?m:at(0);const s=[p];for(let j=0;j<8;j++){const e=closest(6,p.x,p.y,190).find(z=>!s.includes(z));if(!e)break;s.push(p=e)}for(let j=0;j<9;j++)later(j*.06,()=>{const e=s[j%s.length];if(e.dead)return;const x=e.x,y=e.y;rhit(e,D*.8);if(j<s.length)g.pools.push({x,y,r:36*A,t:1.8,d:D*.2,tk:.2,L:3,rl:1})})}
  if(i===1){SFX.boom();for(let j=0;j<3;j++){const a=j*TAU/3+rnd(1),x=m.x+Math.cos(a)*52*A,y=m.y+Math.sin(a)*40*A;later(j*.1,()=>{rnear(x,y,86*A,D*1.35,{kb:0});near(x,y,86*A,e=>{if(!e.boss)e.ho=Math.max(e.ho||0,1.2)});g.shake=Math.max(g.shake,4);fxp({im:['ax2',6],c:'earth',x,y:y+20,z:104*A,up:1,gr:1,t:.75,L:3})})}}
  if(i===2){SFX.cut();for(let j=0;j<10;j++)shoot({k:'moon',c:'gold',rl:1,x:g.x,y:g.y-16,a:j*TAU/10,v:380,d:D*.72,pc:3,r:16,hm:at(j),t:1.5,L:3})}
@@ -131,7 +131,7 @@ function relicHurt(){if(G.ch==='yan'&&rk(2))blade(.34)}
 function relicUlt(){const g=G;if(!g.rk)return;
  if(g.ch==='qing'&&rk(4))later(.45,openBox);if(g.ch==='mo'&&rk(4))for(const b of g.bst)b.cd=0;
  if(g.ch==='li'&&rk(4))Object.keys(g.rx).forEach((k,i)=>later(.3+i*.28,()=>react(+k,1)))}
-function relicStep(dt){const g=G;if(!g.rk)return;const t=g.time||0;if(g.rA&&t>g.rA){g.rA=0;calc()}
+function relicStep(dt){const g=G;if(!g.rk)return;ornStep(dt);const t=g.time||0;if(g.rA&&t>g.rA){g.rA=0;calc()}
  if(g.ch==='qing'){for(const s of g.shots)if(s.t<=0&&s.k==='sw'&&!s.rl&&s.hs.size)boxIn(s.x,s.y);if(rk(2)&&g.own.wheel&&g.wOn&&rgap('wh',.9))boxIn(g.x+Math.cos(g.wheel)*70,g.y+Math.sin(g.wheel)*70);
   if(rk(3))for(const b of g.eb)if(b.t>0&&g.rv>g.rsh&&D2(b.x,b.y,g.x,g.y-14)<44*44){b.t=0;g.rsh++;SFX.cut();cutAt(b.x,b.y,rnd(TAU),3)}
   if(g.rv>=12&&!g.won&&rgap('op',.5))openBox()}
@@ -140,7 +140,7 @@ function relicStep(dt){const g=G;if(!g.rk)return;const t=g.time||0;if(g.rA&&t>g.
  for(const f of[...g.rfx]){f.t-=dt;if(f.up&&f.t>0)f.up(dt);if(f.t<=0&&f.end)f.end()}g.rfx=g.rfx.filter(f=>f.t>0)}
 function relicDraw(c,lo){for(const f of G.rfx)if(!!f.lo===lo&&f.dw&&f.t>0){c.save();VA=1;f.dw(c,1-f.t/f.T);c.restore();CP=0;c.globalAlpha=1;c.setLineDash([])}}
 // 腳邊的小標記：五行亮了幾格、匣中有幾把劍影
-function relicFeet(c){const g=G,t=g.time||0;if(!g.rk)return;if(g.ch==='li')for(let i=0;i<5;i++){const a=i*TAU/5-Math.PI/2+t*.4;c.globalAlpha=g.lit[i]?.95:.28;shape(c,c=>c.arc(g.x+Math.cos(a)*32,g.y+4+Math.sin(a)*12,g.lit[i]?4.2:2.6,0,TAU),WXK[i])}
+function relicFeet(c){const g=G,t=g.time||0;if(!g.rk)return;ornGame(c);
  if(g.ch==='qing'&&rk(3)){const n=Math.max(0,g.rv-g.rsh);CP='self';for(let i=0;i<n;i++){const a=i*TAU/n+t*1.2;c.save();c.globalAlpha=.5;c.translate(g.x+Math.cos(a)*40,g.y-24+Math.sin(a)*34);c.rotate(a+Math.PI/2);mid(c,'fx0',0,30);c.restore()}CP=0}c.globalAlpha=1}
 function relicHud(){const g=G,e=$('rlh');e.hidden=!g.rk;if(!g.rk)return;const mx={qing:12,yan:rk(3)?2:1,mo:30,li:5}[g.ch],v=g.ch==='li'?g.lit.filter(Boolean).length:g.rv;e.style.setProperty('--c',Math.min(100,v/mx*100)+'%');e.lastElementChild.textContent=g.ch==='yan'?Math.floor(v*100/mx)+'%':Math.floor(v)+'／'+mx;const k=g.ch+g.rk;if(e.dataset.k!==k){e.dataset.k=k;e.firstElementChild.innerHTML=ico('r'+g.ch)}}
 

@@ -9,6 +9,6 @@ const lookIt=k=>({look:k,q:LKQ[tierOf(k)],get a(){return laOf(k)},set a(v){SV.la
 const tag=k=>{const t=tierOf(k);return `<i class="tg t${t}">${TIER[t]}</i>`};
 function gainLook(k){SV.looks.push(k);laOf(k)}
 function lookPane(c){const k=lkOf(c),t=tierOf(k),q=LKQ[t],own=LOOKS.filter(x=>baseOf(x)===c&&hasL(x)).length;
- return `${note&&lkn?`<p class="ok" role="status">${note}</p>`:''}<div class="lkc"><p>${tag(k)}<b>${lookN(k)}</b></p><p>${t?`穿著時傷害與氣血各 +${LPC[t]}%`:'入門時的衣裝，沒有加成'}</p>${t>2?`<p class="gold">專屬特效「${SPIN[c]}」：放絕招時重創四周，走動時也有飄落物。</p>`:''}</div>
+ return `${note&&lkn?`<p class="ok" role="status">${note}</p>`:''}<div class="lkc"><p>${tag(k)}<b>${lookN(k)}</b></p><p>${t?`穿著時傷害與氣血各 +${LPC[t]}%`:'一開始的衣裝，沒有加成'}</p>${t>2?`<p class="gold">專屬特效「${SPIN[c]}」：放絕招時重創四周，走動時也有飄落物。</p>`:''}</div>
  ${t>1?`<div class="afs">${laOf(k).map(f=>`<div class="afr">${afLine(f,q)}</div>`).join('')}</div><button class="go alt" data-rl="${k}">洗練造型詞條</button>`:''}
  <h3>衣櫃　<small>已收集 ${own+1}／5</small></h3>${lookRow(c)}<p class="tip">雅品加成 4%；珍品 8%，再帶 2 條詞條；絕品 12%，帶 3 條詞條（必有一條神通）和專屬特效。造型到「仙緣」求取。</p>`}
