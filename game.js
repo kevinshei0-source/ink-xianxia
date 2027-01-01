@@ -12,7 +12,7 @@ function newRun(ch,eq,M={}){
  const C=CHARS[ch],[wp,wq]=eq.weapon,V={},F={},vn=M.vein||0,ar=M.area||0;for(let i=0;i<vn;i++)V[VEIN[i]]=(V[VEIN[i]]||0)+1;for(const k of M.fb||[])F[k]=1;const brk=V.brk?M.brk||0:0,want=[...new Set([...(M.fb||[]).map(fbArt),...(brk?BRK[ch][brk-1].a:[])])].filter(k=>C.arts.includes(k));
  G={ch,C,wp,wq,eq,V,F,brk,want,area:ar,A0:AREAS[ar],cm:V.twin?2:1,ward:V.ward?1:0,wardT:0,pil:new Map(),pls:[],chill:0,vk:0,t:0,x:0,y:0,face:1,dx:0,dy:0,ldx:1,ldy:0,mv:0,lv:1,xp:0,kills:0,own:{[wp]:1},T:{},hpMax:1,hp:1,inv:1.5,rev:1,charge:.5,frz:0,dash:0,
   foes:[],shots:[],eb:[],gems:[],items:[],fx:[],pools:[],haz:[],spl:[],txt:[],altars:[],arr:0,chests:[],spawnT:0,done:{},boss:null,realm:0,scn:[1,0,0,0,0],rolls:2+(V.roll||0),shake:0,pend:0,over:0,uid:1,wheel:0,slowmo:0,evoAt:0,ups:0,stop:0,pt:[],vx:0,vy:0,lx:0,ly:0,zm:0,cb:0,cbt:0,red:0,atk:0,lk:M.lk||ch,dk:0,spin:0};
- if(V.art){const a=want.length?want:C.arts;G.own[a[Math.random()*a.length|0]]=1}
+ if(V.art){const a=want.length?want:C.arts,k=a[Math.random()*a.length|0];G.own[k]=1;G.gift=k}
  calc();G.hp=G.hpMax;return G}
 // 詞條數值：存的是 0～1 的好壞程度，升品質時數值會跟著變大
 const afv=(q,[k,p])=>{const[a,b]=AFX[k].r;return Math.round((a+(b-a)*p)*QX[q])};
@@ -97,7 +97,7 @@ function curve(T,t){for(let i=1;i<T.length;i++)if(t<T[i][0]){const[a,b]=T[i-1],[
 function once(k,t,f){if(!G.done[k]&&G.t>=t){G.done[k]=1;f()}}
 function altars(){const g=G,a0=rnd(TAU);g.altars=[0,1,2].map(i=>({x:g.x+Math.cos(a0+i*TAU/3)*165,y:g.y+Math.sin(a0+i*TAU/3)*165,p:0,on:0,cd:0}));g.altT=42;g.arr=0;ban('陣眼現世','踏入圓陣即可築起陣塔，三塔成大陣')}
 function events(){const g=G;
- once('tip',.3,()=>g.area===1?ban('寒　潭','冰面會滑，打碎冰柱可凍住妖怪'):ban('斬妖開局','拖曳走位，輕點放絕招'));
+ once('tip',.3,()=>g.area===1?ban('寒　潭','冰面會滑，打碎冰柱可凍住妖怪'):ban('斬妖開局','拖曳走位，輕點放絕招'));if(g.gift)once('gift',3.4,()=>ban('先天悟性','靈脈加成：開局多學會「'+TREAS[g.gift].n+'」','sm'));
  once('e1',60,()=>{foe('elite');ban(g.area===1?'冰猿現身':'精怪現身','擊敗可得寶箱')});once('w1',114,()=>ban('妖潮將至','','warn'));once('a1',118,altars);
  once('b1',150,()=>spawnBoss(1));once('e2',185,()=>foe('elite'));once('e3',222,()=>foe('elite'));once('w2',234,()=>ban('妖潮再起','','warn'));once('a2',238,altars);once('e4',270,()=>{foe('elite');foe('elite')});
  once('b2',RUN,()=>{for(const e of g.foes)if(!e.boss){kill(e,1);splat(e.x,e.y)}spawnBoss(g.area===1?3:2)})}
