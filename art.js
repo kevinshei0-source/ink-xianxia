@@ -11,10 +11,10 @@ function stroke(c,pts,w,col,dry=0){
   if(!(dry&&t>.55&&i%2)){c.lineWidth=Math.max(.25,w*Math.sin(Math.PI*(.12+.88*t))*(1-.25*t));c.beginPath();c.moveTo(px,py);c.lineTo(x,y);c.stroke()}px=x;py=y}
 }
 // 拼圖：k 是檔名，i 是第幾格
-const ready=m=>!!m&&m.complete===true&&m.naturalWidth>0,SH={},COL={fx0:3,fx1:3,fx2:3,fx3:3,fxc:3,ax0:3,ax1:3,ax2:3,ax3:3,ay0:3,ay1:3,ay2:3,ay3:3,foes:3,boss:3,scn:3,foes2:3,scn2:3,ice:3,foes3:3,foes4:3,foes5:3,scn3:3,scn4:3,scn5:3,ob3:3,ob4:3,ob5:3,mot:3,mot2:3,spi:2,bz:3,cz:3};
-const load=n=>{const m=new Image();m.src='img/'+n+'.webp';return m};for(const k in COL)if(!/^(foes|scn|ob)[345]$/.test(k))SH[k]=load(k);for(const f of['bz','cz'])for(let T=0;T<4;T++){SH[f+T]=SH[f];COL[f+T]=3}const PAPIMG=load('paper');
+const ready=m=>!!m&&m.complete===true&&m.naturalWidth>0,SH={},COL={nx:3,ny:3,nh:3,ax:3,fxc:3,foes:3,boss:3,scn:3,foes2:3,scn2:3,ice:3,foes3:3,foes4:3,foes5:3,scn3:3,scn4:3,scn5:3,ob3:3,ob4:3,ob5:3,mot:3,mot2:3,spi:2,bz:3,cz:3};
+const load=n=>{const m=new Image();m.src='img/'+n+'.webp';return m};for(const k in COL)if(!/^(foes|scn|ob)[345]$/.test(k))SH[k]=load(k);for(const[a,f]of[['fx','nx'],['ay','ny'],['ax','ax'],['nh','nh'],['bz','bz'],['cz','cz']])for(let T=0;T<4;T++){SH[a+T]=SH[f];COL[a+T]=3}const PAPIMG=load('paper');
 // VA：大範圍特效的濃淡，場上越多就越淡（見 game.js 的 veil）
-let VA=1,WD=0;function dr(c,k,i,x,y,w,h=w){if(VA<1){const a=c.globalAlpha,v=VA;VA=1;WD=1;c.globalAlpha=a*v;dr(c,k,i,x,y,w,h);WD=0;c.globalAlpha=a;VA=v;return}const m=SH[k];if(!ready(m))return;if(CP&&TS[k]!==undefined){c.drawImage(tint(k,i),x,y,w,h);return}const n=COL[k],s=m.naturalWidth/n;if(k==='fxc'&&i===7){c.drawImage(TN.smk||(TN.smk=mk(s,s,q=>{const p=()=>q.drawImage(m,i%n*s,(i/n|0)*s,s,s,0,0,s,s);p();q.globalCompositeOperation='saturation';q.fillStyle='#777';q.fillRect(0,0,s,s);q.globalCompositeOperation='destination-in';p()})),x,y,w,h);return}c.drawImage(m,i%n*s,(i/n|0)*s,s,s,x,y,w,h)}
+let VA=1,WD=0;function dr(c,k,i,x,y,w,h=w){if(VA<1){const a=c.globalAlpha,v=VA;VA=1;WD=1;c.globalAlpha=a*v;dr(c,k,i,x,y,w,h);WD=0;c.globalAlpha=a;VA=v;return}const m=SH[k];if(!ready(m))return;if(TS[k]!==undefined){const o=CP;if(!o)CP=k.at(-1)>1?'gold':'jade';c.drawImage(tint(k,i),x,y,w,h);CP=o;return}const n=COL[k],s=m.naturalWidth/n;if(k==='fxc'&&i===7){c.drawImage(TN.smk||(TN.smk=mk(s,s,q=>{const p=()=>q.drawImage(m,i%n*s,(i/n|0)*s,s,s,0,0,s,s);p();q.globalCompositeOperation='saturation';q.fillStyle='#777';q.fillRect(0,0,s,s);q.globalCompositeOperation='destination-in';p()})),x,y,w,h);return}c.drawImage(m,i%n*s,(i/n|0)*s,s,s,x,y,w,h)}
 // 每位角色五套造型：空字串是入門就有的，1～4 從仙緣得到
 const IMG={},ANC={qing:.66,mo:.66,li:.71,qing1:.68,qing2:.69,mo1:.61,mo2:.66,li1:.66,li2:.78,yan:.68,yan1:.72,yan2:.76,qing3:.74,qing4:.82,mo3:.74,mo4:.74,li3:.66,li4:.75,yan3:.73,yan4:.75},HF={},HN=10;
 const im=k=>IMG[k]||(IMG[k]=load(k));for(const k of['','-run'])im('qing'+k);
@@ -73,30 +73,35 @@ const LAKE=[11,29,53].map(sd=>mk(480,340,(c,w,h)=>{const r=seeded(sd),n=30,P=[];
  for(let i=0;i<9;i++){let x=w*(.12+r()*.76),y=h*(.12+r()*.76),a=r()*TAU;for(let j=0;j<5;j++){const x2=x+Math.cos(a)*(20+r()*34),y2=y+Math.sin(a)*(14+r()*24);stroke(c,[x,y,(x+x2)/2+r()*8-4,(y+y2)/2+r()*8-4,x2,y2],2.6-j*.4,'rgba(240,248,250,.9)');stroke(c,[x+1.5,y+2,(x+x2)/2+2,(y+y2)/2+2,x2+1,y2+2],1,'rgba(56,88,112,.42)');x=x2;y=y2;a+=r()*1.6-.8}}
  for(let i=0;i<7;i++){const x=w*r(),y=h*r();stroke(c,[x,y,x+30,y-5,x+70+r()*50,y-2],6+r()*5,'rgba(250,252,252,.42)',1)}const e=c.createRadialGradient(w/2,h/2,h*.2,w/2,h/2,w*.55);e.addColorStop(0,'rgba(70,98,114,.2)');e.addColorStop(1,'rgba(240,244,242,.25)');c.fillStyle=e;c.fillRect(0,0,w,h);c.restore()}));
 const HALO=mk(128,128,c=>{const g=c.createRadialGradient(64,64,0,64,64,64);g.addColorStop(0,'rgba(247,242,228,.85)');g.addColorStop(.55,'rgba(247,242,228,.55)');g.addColorStop(1,'rgba(247,242,228,0)');c.fillStyle=g;c.fillRect(0,0,128,128)});
-// 招式配色：法術有自己的本色（冰、雷、水、木、土），人物招式跟著造型走。1-2 星淡彩、3-4 星濃彩、5 星濃彩鎏金、化形滿金。不發光，靠筆觸與濃淡分高低
-// 每組是 [淡, 濃, 極深]
-const HUE={gold:['#d3b05a','#a3781f','#4f3708'],flag:['#cf7a5e','#a33a26','#4e170e'],ice:['#6f9fb4','#2f6f92','#143a55'],thunder:['#6b86ad','#33568f','#182c55'],water:['#5fa39c','#1f7478','#0c3f49'],wood:['#7f9f5e','#4c7a3a','#22431f'],earth:['#b39a72','#85673f','#45311b'],
- qing:['#7895a3','#3b6c86','#1c3d52'],qing1:['#7c8a94','#3f4f5d','#1b2631'],qing2:['#7f9db8','#2c5885','#12304f'],
- mo:['#7ba08c','#3f7560','#1d4236'],mo1:['#a58a68','#7a4f26','#2b2420'],mo2:['#77787a','#34363a','#121316'],
- li:['#d79a6c','#bf5f2a','#6a2a14'],li1:['#e3a08a','#cc6549','#7a3022'],li2:['#cf8f52','#a04a22','#56190f'],
- yan:['#b89a68','#86602c','#38281a'],yan1:['#98a5ad','#53636e','#222b32'],yan2:['#7c90b4','#30487c','#141f42'],qing3:['#c98a80','#9c3a30','#4a1712'],qing4:['#6fa39f','#1f6468','#0c3338'],mo3:['#c2a06a','#8a5f24','#3c2812'],mo4:['#6f9fa0','#2a6a7c','#12363f'],
- li3:['#e0936a','#b8402a','#5e170f'],li4:['#8fb3a6','#3a7f78','#173f3c'],yan3:['#c9a572','#8a5a26','#382211'],yan4:['#b56a58','#8a2c20','#2a0f0c'],fire:['#dc9160','#b4441e','#5a1a0c'],wine:['#cfa25a','#9a6820','#4a2e0e'],iron:['#87939b','#46535d','#1d252b']};
-const KIND={nova:'ice',rime:'ice',ice:'ice',bolt:'thunder',arcs:'thunder',volt:'thunder',tide:'water',grow:'wood',thorn:'wood',tree:'wood',rock:'earth',cone:'fire',drake:'fire',gourd:'wine',toss:'wine',wine:'wine',hook:'iron',net:'iron'},LKS=['qing','qing1','qing2','mo','mo1','mo2','li','li1','li2','yan','yan1','yan2'];
+// 招式配色：每一招有自己的本色，星級越高越鮮明，化形也留在本色裡，不轉成金色。只有本來就是金屬的梭、鈴是金的
+// 每組是 [亮, 主, 深]
+const HUE={gold:['#f0cc6a','#c8922a','#6a430c'],flag:['#ee8a6c','#c4402a','#5e160d'],ice:['#a9def0','#3f9fca','#15506f'],thunder:['#a6c6f6','#3f74cf','#173670'],water:['#8fe0d4','#1f9a96','#0b4b50'],wood:['#b6dc82','#5c9c3c','#23501f'],earth:['#e0bf8c','#a67a42','#4c3115'],fire:['#ffb765','#e25a24','#7a1c0c'],wine:['#f2c272','#bd7a24','#54310c'],iron:['#c3d0d8','#61727e','#26323a'],
+ tiger:['#f3b874','#cf742a','#5c2a0e'],jade:['#96dcc0','#2f9a78','#0f4a3c'],silver:['#dfeaf0','#7f9fb2','#33495a'],koi:['#ffa98a','#dd4f34','#701a12'],paper:['#f7e7c2','#c9a468','#5f4522'],seal:['#f2907a','#b8301f','#54100b'],azure:['#9ed2ea','#2f83ad','#123f5c'],rose:['#f9b3b0','#d85a68','#6e1c2c'],night:['#a9bcd6','#466a98','#1a2c4a'],sand:['#ecd39c','#b98c44','#553a14'],
+ qing:['#a4cde4','#3a7fa8','#143f5c'],qing1:['#bfdaec','#4c84a8','#1b425e'],qing2:['#aecbf0','#3d72b4','#15346a'],
+ mo:['#a0d8b8','#3a946e','#144a36'],mo1:['#ffcf92','#e88c40','#8a4214'],mo2:['#b9c2c8','#4f5c66','#1a2026'],
+ li:['#ffc08a','#e0682c','#762510'],li1:['#ffbcae','#e26a5c','#7c2a26'],li2:['#f8b070','#cc4f22','#66180c'],
+ yan:['#f8cd84','#dc9232','#744412'],yan1:['#c0ced8','#5f7888','#22323d'],yan2:['#a8c0ec','#3a5ea8','#152a5a'],qing3:['#f2a8a0','#c4463c','#5e1713'],qing4:['#8ed8d2','#1f8a8c','#0a4246'],mo3:['#f6ac90','#cf4c34','#6a1c12'],mo4:['#92d0d4','#2a86a0','#0e3f52'],
+ li3:['#ffb07c','#dc4e28','#6e180c'],li4:['#a8dccc','#2f9a8e','#0f4a46'],yan3:['#fac694','#dd7638','#702f12'],yan4:['#f0947e','#b4301f','#52100a']};
+const KIND={nova:'ice',rime:'ice',ice:'ice',bolt:'thunder',arcs:'thunder',volt:'thunder',tide:'water',grow:'wood',thorn:'wood',tree:'wood',rock:'earth',cone:'fire',drake:'fire',gourd:'wine',toss:'wine',wine:'wine',hook:'iron',net:'iron',beast:'tiger',jail:'jade',scroll:'azure',bird:'rose',beam:'azure',shade:'night'},LKS=['qing','qing1','qing2','mo','mo1','mo2','li','li1','li2','yan','yan1','yan2'];
 // CP 是正在畫的配色；0 表示照原圖
-let CP=0;const M2=k=>{const n=+k.at(-1);return n>2?['qing','mo','li','yan'].indexOf(k.replace(/\d/,''))*2+n-3:-1};const TS={fx0:0,fx1:1,fx2:2,fx3:3,ax0:0,ax1:1,ax2:2,ax3:3,ay0:0,ay1:1,ay2:2,ay3:3,bz0:0,bz1:1,bz2:2,bz3:3,cz0:0,cz1:1,cz2:2,cz3:3},TN={},hue=()=>HUE[CP]||HUE[G&&G.lk]||HUE.qing,setCP=k=>CP=KIND[k]||'self';
-// 冷色直接漸變到金色會變成髒髒的橄欖綠，所以分開：鋪底的大範圍（WD）用本色水墨，劍、鶴、魚、花這類主體用純淨的鎏金
-const cool=x=>parseInt(x.slice(1,3),16)<Math.max(parseInt(x.slice(3,5),16),parseInt(x.slice(5,7),16))+6;
-const ramp=T=>{const h=hue();if(T>1&&cool(h[1]))return WD?[mixC(h[1],h[2],T>2?.35:.15),'#f8f1dc']:T>2?[mixC('#8a5f16',h[2],.1),'#fdebb4']:[mixC('#80602a',h[2],.15),'#f5e5b8'];return T>2?[mixC(h[1],h[2],.22),'#ffe7a6']:T>1?[mixC(h[1],h[2],.45),'#f3dfae']:T?[h[2],mixC(h[0],'#ffffff',.45)]:[h[1],'#f2f4ee']};
+let CP=0;const M2=k=>{const n=+k.at(-1);return n>2?['qing','mo','li','yan'].indexOf(k.replace(/\d/,''))*2+n-3:-1};const TS={},TN={},hue=()=>HUE[CP]||HUE[G&&G.lk]||HUE.qing,setCP=k=>CP=KIND[k]||'self';for(const k of['fx','ax','ay','nh','bz','cz'])for(let T=0;T<4;T++)TS[k+T]=T;
 function mixC(a,b,t){const f=s=>[1,3,5].map(i=>parseInt(s.slice(i,i+2),16)),p=f(a),q=f(b);return'#'+p.map((v,i)=>Math.round(v+(q[i]-v)*t).toString(16).padStart(2,'0')).join('')}
-// 把一格特效轉成灰階，再把暗處染成本色、亮處染成淺色。五星與化形的亮處帶一點淡金，不貼大塊金，疊在一起才不會混濁。結果存起來重用
-// 化形的原圖有深藍斑塊，改用同形狀、濃淡均勻的第三階圖來染
-function tint(k,i){const T=TS[k],[a,b]=ramp(T),K=k+i+a+b;return TN[K]||(TN[K]=(()=>{const m=SH[T>2&&k[1]!=='z'?k.slice(0,-1)+2:k],s=m.naturalWidth/3,pic=c=>c.drawImage(m,i%3*s,(i/3|0)*s,s,s,0,0,s,s);return mk(s,s,c=>{const f=(op,col)=>{c.globalCompositeOperation=op;c.fillStyle=col;c.fillRect(0,0,s,s)};pic(c);f('saturation','#777777');f('screen',a);f('multiply',b);c.globalCompositeOperation='destination-in';pic(c)})})())}
-const tc=T=>{const h=hue();return T>1?[mixC(h[1],'#c99a3c',T>2?.4:.25),'#fff1c9',h[2]]:[h[T],mixC(h[0],'#ffffff',.75),h[2]]},tier=L=>L>5?3:L>4?2:L>2?1:0;
+// 四段漸層：暗、主、亮、最亮。星級越高，暗部越沉、主色越飽
+const ramp=T=>{const[a,b,d]=hue();return[mixC(b,d,[.35,.6,.85,1][T]),mixC(b,a,[.45,.2,.08,.12][T]),mixC(a,'#ffffff',[.5,.35,.2,.12][T]),'#fffdf6']};
+// 灰階圖照亮度換成四段漸層，邊緣保持乾淨。結果存起來重用
+const TD={};function tint(k,i){const r=ramp(TS[k]),b=k.slice(0,-1),K=b+i+r.join('');return TN[K]||(TN[K]=(()=>{const m=SH[k],s=m.naturalWidth/3|0;return mk(s,s,c=>{c.drawImage(m,i%3*s,(i/3|0)*s,s,s,0,0,s,s);const S=r.map(x=>[1,3,5].map(j=>parseInt(x.slice(j,j+2),16))),P=[0,.42,.78,1],L=new Uint8Array(768);for(let v=0;v<256;v++){const u=v/255;let n=0;while(n<2&&u>P[n+1])n++;const t=(u-P[n])/(P[n+1]-P[n]);for(let j=0;j<3;j++)L[v*3+j]=S[n][j]+(S[n+1][j]-S[n][j])*t}
+ const D=c.getImageData(0,0,s,s),d=D.data;for(let j=0;j<d.length;j+=4)if(d[j+3]){const v=d[j]*3;d[j]=L[v];d[j+1]=L[v+1];d[j+2]=L[v+2]}c.putImageData(D,0,0)})})())}
+const tc=T=>{const[a,b,d]=hue();return[mixC(b,a,[.5,.3,.15,.1][T]),mixC(a,'#ffffff',.7),d]},tier=L=>L>5?3:L>4?2:L>2?1:0;
 const glow=(c,x,y,r,col,a)=>{const g=c.createRadialGradient(x,y,0,x,y,r),k=c.globalAlpha;g.addColorStop(0,col);g.addColorStop(1,col+'00');c.globalAlpha=k*a;c.fillStyle=g;c.fillRect(x-r,y-r,r*2,r*2);c.globalAlpha=k};
+// 爆開與擴散的形狀：每位角色不同，元素也各有各的
+const WHO=()=>['qing','mo','li','yan'].indexOf(G.ch);
+const BOOM=c=>c==='thunder'||c==='iron'||c==='gold'?['fx',2]:c==='earth'?['nh',3]:c==='ice'?['nh',0]:c==='wood'?['nh',1]:c==='water'||c==='wine'?['ay',7]:['nh',WHO()];
+// 圈：自己的招用角色的圈，元素用乾淨的雲紋圈
+const RING=c=>c&&c!=='self'?['fx',3]:['nh',[4,7,5,6][WHO()]];
 // 特效拼圖格：0 劍 1 刀光 2 爆 3 環 4 劍氣 5 靈鳥 6 八卦 7 雷 8 火花；fxc：0-2 火 3-5 藍火 6 冰 7 魂 8 隕火
 const mid=(c,k,i,s)=>dr(c,k,i,-s/2,-s/2,s);
 // 靈氣珠（經驗）：先畫好三種大小
 const GEM=[['#3b8f8a','#d9ebe2'],['#2d62a6','#dde7f2'],['#b9872f','#f6e8bf']].map(([a,b])=>mk(48,48,c=>{c.translate(24,24);glow(c,0,0,17,a,.3);shape(c,c=>{c.moveTo(0,-14);c.lineTo(9,0);c.lineTo(0,14);c.lineTo(-9,0)},a);shape(c,c=>{c.moveTo(0,-14);c.lineTo(0,1);c.lineTo(-9,0)},b);shape(c,c=>c.arc(-2,-4,1.8,0,TAU),'#fff')}));
-// 筆勢：沿著一串點畫出由細到粗的墨跡，外層是礦物色、中間留一道飛白
-function trail(c,p,w,k,al=1){const n=p.length;if(n<4)return;const L=[],R=[];for(let i=0;i<n;i+=2){const j=Math.min(n-2,i+2),h=Math.max(0,i-2),a=Math.atan2(p[j+1]-p[h+1],p[j]-p[h])+Math.PI/2,q=w*(i/(n-1))**1.25;L.push([p[i]+Math.cos(a)*q,p[i+1]+Math.sin(a)*q]);R.push([p[i]-Math.cos(a)*q,p[i+1]-Math.sin(a)*q])}
+// 拖尾：沿著一串點畫出由細到粗的光帶，中間一道亮線
+function trail(c,p,w,k,al=1){const n=p.length;if(n<4)return;const L=[],R=[];for(let i=0;i<n;i+=2){const j=Math.min(n-2,i+2),h=Math.max(0,i-2),a=Math.atan2(p[j+1]-p[h+1],p[j]-p[h])+Math.PI/2,q=w*.8*(i/(n-1))**1.5;L.push([p[i]+Math.cos(a)*q,p[i+1]+Math.sin(a)*q]);R.push([p[i]-Math.cos(a)*q,p[i+1]-Math.sin(a)*q])}
  const o=c.globalAlpha;c.globalAlpha=o*al;shape(c,c=>{L.forEach((q,i)=>i?c.lineTo(q[0],q[1]):c.moveTo(q[0],q[1]));for(let i=R.length;i--;)c.lineTo(R[i][0],R[i][1])},tc(k)[0]);c.globalAlpha=o*al*.7;c.strokeStyle=tc(k)[1];c.lineWidth=Math.max(.7,w*.22);c.beginPath();for(let i=(n>>2)*2;i<n;i+=2)i===(n>>2)*2?c.moveTo(p[i],p[i+1]):c.lineTo(p[i],p[i+1]);c.stroke();c.globalAlpha=o}

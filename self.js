@@ -37,11 +37,10 @@ const meD=(i,v)=>{const m=G&&G.me;return !!m&&m.d[i]===v},meP=(k,n)=>{const m=G.
  mePw=()=>{const m=SV.me;return m?(1+.01*m.l)*(1+.012*ptUse(m))*(1+.008*boSum()):1};
 
 // ---- 戰鬥中 ----
-function meInit(g){if(!g.me)return;Object.assign(g,{mT:[0,0,0,0,0],mG:meD(0,1)?1:0,mQ:0,mA:0,mK:0,mfx:[],jr:{x:g.x-76,y:g.y+12,f:1,mv:0}});if(meD(0,2))g.xp=need(1);if(meD(2,0))g.charge=g.cm;if(meD(3,0)){g.rev++;g.rev0=g.rev}if(meD(4,0))g.rolls+=4;if(meD(4,2))g.mW=1;
+function meInit(g){if(!g.me)return;Object.assign(g,{mT:[0,0,0,0,0],mG:meD(0,1)?1:0,mQ:0,mA:0,mK:0,mfx:[]});if(meD(0,2))g.xp=need(1);if(meD(2,0))g.charge=g.cm;if(meD(3,0)){g.rev++;g.rev0=g.rev}if(meD(4,0))g.rolls+=4;if(meD(4,2))g.mW=1;
  if(typeof document!=='undefined'&&!window.BOT)for(const c in g.me.b)if(g.me.b[c]>3&&c!==g.ch)im(c+'-run')}
 const mfx=o=>{o.T=o.t;G.mfx.push(o)};
-function meStep(dt){const g=G,m=g.me;if(!m)return;const j=g.jr,T=g.mT,every=(i,s)=>{T[i]+=dt;if(T[i]<s)return 0;T[i]=0;return 1},x=g.x-g.face*76-j.x,y=g.y+12-j.y,d=Math.hypot(x,y);
- j.mv=d>10;if(d>480){j.x+=x;j.y+=y}else if(j.mv){const v=Math.min(d,(60+d*2.6)*dt);j.x+=x/d*v;j.y+=y/d*v;if(Math.abs(x)>3)j.f=x<0?-1:1}else j.f=g.face;
+function meStep(dt){const g=G,m=g.me;if(!m)return;const T=g.mT,every=(i,s)=>{T[i]+=dt;if(T[i]<s)return 0;T[i]=0;return 1};
  if(!g.won){
   if(m.d[0]===0&&every(0,40)&&g.gems.length){for(const q of g.gems)q.m=1;SFX.note(5)}
   if(m.d[0]===1&&!g.mG&&every(0,30))g.mG=1;
@@ -51,8 +50,8 @@ function meStep(dt){const g=G,m=g.me;if(!m)return;const j=g.jr,T=g.mT,every=(i,s
   if(m.d[3]===2&&every(3,45))meLamp()}
  if(g.mQ>0)g.mQ-=dt;if(g.mA>0)g.mA-=dt;
  for(const f of g.mfx){f.t-=dt;if(f.go&&f.t<f.T*.55){f.go();f.go=null}}g.mfx=g.mfx.filter(f=>f.t>0)}
-function meTalis(x,y){const g=G;SFX.tal();g.fx.push({k:'tal',x,y,t:.3,T:.3,sx:g.jr.x,sy:g.jr.y-44,L:2,end:()=>boom(x,y,54*g.S.area,26+g.lv*2.6,{raw:1,L:2})})}
-function meLamp(){const g=G,r=W*.62;SFX.fire();near(g.x,g.y,r,e=>hit(e,70+g.lv*8,{raw:1,kb:20}));for(const b of g.eb)b.t=0;mfx({t:.9,dw(c,u){c.translate(g.jr.x,g.jr.y-30);c.globalAlpha=(1-u)*.5;glow(c,0,0,Math.max(4,r*Math.sqrt(u)),'#d9a24a',.9)}})}
+function meTalis(x,y){const g=G;SFX.tal();g.fx.push({k:'tal',x,y,t:.3,T:.3,sx:g.x,sy:g.y-44,L:2,end:()=>boom(x,y,54*g.S.area,26+g.lv*2.6,{raw:1,L:2})})}
+function meLamp(){const g=G,r=W*.62;SFX.fire();near(g.x,g.y,r,e=>hit(e,70+g.lv*8,{raw:1,kb:20}));for(const b of g.eb)b.t=0;mfx({t:.9,dw(c,u){c.translate(g.x,g.y-30);c.globalAlpha=(1-u)*.5;glow(c,0,0,Math.max(4,r*Math.sqrt(u)),'#d9a24a',.9)}})}
 const meQk=()=>G.me&&G.mQ>0?1.25:1;
 function meHit(e){const g=G;if(!g.me)return 1;let k=g.mA>0?1.25:1;if(meP('feng',7))k*=1+.04*Math.min(6,g.cb/30|0);return k}
 // 擋下一次傷害；回傳 1 代表沒事
@@ -66,7 +65,7 @@ function meSave(){const g=G;if(!g.me||!g.mW)return 0;g.mW=0;g.hp=g.hpMax;g.inv=3
 function meAid(){const g=G;if(!g.me)return;Object.keys(CHARS).filter(c=>c!==g.ch&&g.me.b[c]>3).forEach((c,i)=>later(2.2+i*1.3,()=>{const b=g.boss;if(!b||b.dead||g.won||g.over)return;const s=i%2?-1:1,k=g.me.b[c]>4?.07:.04;ban(CHARS[c].n+'來助陣','','sm');SFX.act();
  mfx({t:1,go(){const e=g.boss;if(!e||e.dead||e.sub)return;SFX.crit();g.shake=Math.max(g.shake,8);g.stop=Math.max(g.stop,.06);e.hp=Math.max(1,e.hp-e.hm*k);e.fl=.2;numb(e,e.hm*k,1);near(e.x,e.y,150,z=>{if(z!==e)hit(z,120+g.lv*9,{raw:1,kb:30})});for(let q=0;q<3;q++)cutAt(e.x,e.y,q*1.1-.8,5);ink(e.x,e.y,14,240)},
   dw(cx0,u){const e=g.boss||b,q=easeO(Math.min(1,u*2)),x=e.x-s*(190-270*q),y=e.y+18;cx0.globalAlpha=Math.min(1,u*8,(1-u)*4);cx0.translate(x,y);cx0.scale(s,1);cx0.rotate(.12);drawHero(cx0,c,96,g.time||0,1)}})}))}
-function meDraw(c){const g=G;if(!g.me)return;const j=g.jr,t=g.time||0;im(g.me.k+'-run');c.fillStyle='rgba(34,37,42,.2)';c.beginPath();c.ellipse(j.x,j.y+2,13,4.6,0,0,TAU);c.fill();c.save();c.translate(j.x,j.y+2);c.scale(j.f,1);drawHero(c,g.me.k,64,t+.4,j.mv);c.restore();
+function meDraw(c){const g=G;if(!g.me)return;const t=g.time||0;
  if(g.mG){c.save();c.translate(g.x,g.y-32);c.rotate(-t*.5);c.globalAlpha=.5;c.strokeStyle='#a3781f';c.lineWidth=1.6;c.setLineDash([12,10]);c.beginPath();c.ellipse(0,0,36,43,0,0,TAU);c.stroke();c.restore()}}
 function meFx(c){const g=G;if(g.me)for(const f of g.mfx){c.save();VA=1;CP=0;f.dw(c,1-f.t/f.T);c.restore();c.globalAlpha=1}}
 
@@ -85,7 +84,7 @@ function proPane(){const m=SV.me,r=meR(m),full=m.l>=capL(m),c=LC(m.l),top=m.l>=L
  <p class="tip">每打一局都會得到修為，打得越久、關卡越後面得越多。每三層得到一點道點，每九層可以晉升。</p>
  <h3>名分與心意</h3>${RKN.slice(1).map((n,i)=>{const o=i<r;return `<div class="hrt ${o?'':'no'}"><b>${n}</b>${o?`<div>${HRT[i].map(([a,b,ic],j)=>`<button data-sf="h:${i}:${j}" class="${m.d[i]===j?'on':''}" aria-pressed="${m.d[i]===j}">${ico(ic)}<strong>${a}</strong><small>${b}</small></button>`).join('')}</div>`:`<small>${HRT[i].map(h=>h[0]).join('、')}，晉升後三選一</small>`}</div>`}).join('')}<p class="tip">選好的心意隨時可以免費更換。</p>`}
 function daoPane(){const m=SV.me,f=ptFree();return `<p class="res">道點 <b>${f}</b>　<small>已用 ${ptUse(m)}／${ptAll(m)}</small></p><div class="dao">${Object.entries(DAO).map(([k,[n,d,L]])=>`<div><h4>${n}</h4><small>${d}</small>${L.map(([t],i)=>{const on=i<m.p[k],nx=i===m.p[k];return `<button data-sf="d:${k}" class="${on?'on':nx?'nx':''} ${i>5?'key':''}" ${nx&&f>0?'':'disabled'}>${t}</button>`}).join('')}</div>`).join('')}</div><button class="go alt" data-sf="rst" ${ptUse(m)?'':'disabled'}>重新分配（免費）</button><p class="tip">三條路共 21 格，道點最多 18 點，要選自己最在意的。每條路最後一格會改變打法。</p>`}
-const bondPane=()=>`<p>請誰帶路，就會和誰更熟。每一階的好處，所有人都用得到。</p>${Object.keys(CHARS).map(c=>{const h=hasC(c),l=boL(c),x=boX(c),[n,v]=BE[c];return `<div class="bnd ${h?'':'no'}">${face(h?lkOf(c):c)}<div><b>${CHARS[c].n}<small>${SRT[c]}</small></b>${h?`<span class="pip">${[0,1,2,3,4].map(i=>`<u class="${i<l?'on':''}"></u>`).join('')}</span><small>${n} +${+(l*v).toFixed(1)}%${l<5?`　下一階 ${x}／${BT[l+1]}`:'　情誼圓滿'}</small>`:`<small>${JOIN[c]}</small>`}</div>${h?`<div class="bst">${[1,3,5].map((n,i)=>`<button data-sf="b:${c}${n}" ${l>=n?'':'disabled'}>往事${CN[i]}${l>=n&&!seenT(c+n)?'<u></u>':''}</button>`).join('')}</div>`:''}</div>`}).join('')}<p class="tip">四階起，那位同門沒帶路時，也會在妖王現身時趕來助陣；五階時出手更重。</p>`;
+const bondPane=()=>`<p>請誰帶路，就會和誰更熟。每一階的好處，所有人都用得到。</p>${Object.keys(CHARS).map(c=>{const h=hasC(c),l=boL(c),x=boX(c),[n,v]=BE[c];return `<div class="bnd ${h?'':'no'}">${face(h?lkOf(c):c)}<div><b>${CHARS[c].n}<small>${SRT[c]}</small></b>${h?`<span class="pip">${[0,1,2,3,4].map(i=>`<u class="${i<l?'on':''}"></u>`).join('')}</span><small>${n} +${+(l*v).toFixed(1)}%${l<5?`　下一階 ${x}／${BT[l+1]}`:'　情誼圓滿'}</small>`:`<small>${joinT(c)}</small>`}</div>${h?`<div class="bst">${[1,3,5].map((n,i)=>`<button data-sf="b:${c}${n}" ${l>=n?'':'disabled'}>往事${CN[i]}${l>=n&&!seenT(c+n)?'<u></u>':''}</button>`).join('')}</div>`:''}</div>`}).join('')}<p class="tip">四階起，那位同門沒帶路時，也會在妖王現身時趕來助陣；五階時出手更重。</p>`;
 function selfAct(a){const m=SV.me,[k,x,y]=a.split(':');if(!m)return;
  if(k==='t'){sf=x;note='';return show('cave')}if(k==='name')return makeMe(1);
  if(k==='lay'){const n=layUp();note=n?`精進了 ${n} 層`:'';SFX.up()}
@@ -109,3 +108,13 @@ function makeMe(edit,done){let s=edit&&SV.me?SV.me.s:'g';over(`<div class="sheet
   const n=[...$('men').value.trim()].slice(0,6).join('')||'阿墨';if(SV.me){SV.me.n=n;SV.me.s=s}else newMe(n,s);save();SFX.rare();wake();if(done)done();else closeOv()}}
 // 舊玩家補上以前打過的修為與情誼
 function newMe(n,s){SV.me={n,s,x:Math.min(6000,SV.runs*60+clr()*70),l:0,d:[],p:{feng:0,shou:0,qiao:0},b:{},see:[]};if(SV.runs>0)for(const c of mine())SV.me.b[c]=15}
+
+// ---- 誰來帶路：從零開始時四選一，其他人要在路上慢慢找到 ----
+const first1=()=>SV.me&&SV.me.first||'qing',
+ // 依序在青竹山、寒潭、赤焰谷的第五關加入
+ GOIN={qing:['mo','li','yan'],mo:['qing','li','yan'],li:['mo','qing','yan'],yan:['mo','qing','li']},
+ joinT=c=>{const i=GOIN[first1()].indexOf(c);return i<0?'':`破${AREAS[i].n}第五關，就會和你同行`},
+ SAYG={qing:'跟緊我。你只要看著前面。',mo:'不急，我們一邊走一邊畫。',li:'走走走！一個人吃飯多沒意思！',yan:'我走前面，你踩著我的腳印。'};
+function pickGuide(done){let s='';const C=CHARS;over(`<div class="sheet gd"><h2>誰來帶路？</h2><p>先找到哪一位，由你決定。其他三位會在路上慢慢遇見。</p><div class="gd4">${Object.keys(C).map(c=>`<button data-c="${c}" aria-pressed="false"><img src="img/${c}-st.webp" alt=""><b>${C[c].n}</b><small>${SRT[c]}・${C[c].r}</small></button>`).join('')}</div><p class="gds"></p><button class="go" data-a="ok" disabled>先選一位</button></div>`);
+ const O=$('ov');O.onclick=e=>{const b=e.target.closest('button');if(!b||b.disabled||performance.now()<lock)return;if(b.dataset.c){s=b.dataset.c;SFX.ui();O.querySelectorAll('[data-c]').forEach(x=>{const o=x===b;x.classList.toggle('on',o);x.setAttribute('aria-pressed',o)});O.querySelector('.gds').innerHTML=`「${SAYG[s]}」<br><small>${C[s].way}</small>`;const k=O.querySelector('[data-a]');k.disabled=false;k.textContent=`請${C[s].n}帶路`;return}
+  if(b.dataset.a){SV.me.first=s;SV.chars=[s];SV.fav=s;useC(s);save();SFX.rare();O.onclick=null;closeOv();done&&done()}}}
