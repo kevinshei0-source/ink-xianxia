@@ -13,7 +13,8 @@ function stroke(c,pts,w,col,dry=0){
 // 拼圖：k 是檔名，i 是第幾格
 const ready=m=>!!m&&m.complete===true&&m.naturalWidth>0,SH={},COL={fx0:3,fx1:3,fx2:3,fx3:3,fxc:3,ax0:3,ax1:3,ax2:3,ax3:3,ay0:3,ay1:3,ay2:3,ay3:3,foes:3,boss:3,scn:3,foes2:3,scn2:3,ice:3,mot:3,bz:3,cz:3};
 const load=n=>{const m=new Image();m.src='img/'+n+'.webp';return m};for(const k in COL)SH[k]=load(k);for(const f of['bz','cz'])for(let T=0;T<4;T++){SH[f+T]=SH[f];COL[f+T]=3}const PAPIMG=load('paper');
-function dr(c,k,i,x,y,w,h=w){const m=SH[k];if(!ready(m))return;if(CP&&TS[k]!==undefined){c.drawImage(tint(k,i),x,y,w,h);return}const n=COL[k],s=m.naturalWidth/n;c.drawImage(m,i%n*s,(i/n|0)*s,s,s,x,y,w,h)}
+// VA：大範圍特效的濃淡，場上越多就越淡（見 game.js 的 veil）
+let VA=1,WD=0;function dr(c,k,i,x,y,w,h=w){if(VA<1){const a=c.globalAlpha,v=VA;VA=1;WD=1;c.globalAlpha=a*v;dr(c,k,i,x,y,w,h);WD=0;c.globalAlpha=a;VA=v;return}const m=SH[k];if(!ready(m))return;if(CP&&TS[k]!==undefined){c.drawImage(tint(k,i),x,y,w,h);return}const n=COL[k],s=m.naturalWidth/n;if(k==='fxc'&&i===7){c.drawImage(TN.smk||(TN.smk=mk(s,s,q=>{const p=()=>q.drawImage(m,i%n*s,(i/n|0)*s,s,s,0,0,s,s);p();q.globalCompositeOperation='saturation';q.fillStyle='#777';q.fillRect(0,0,s,s);q.globalCompositeOperation='destination-in';p()})),x,y,w,h);return}c.drawImage(m,i%n*s,(i/n|0)*s,s,s,x,y,w,h)}
 // 每位角色三套造型：空字串是入門就有的，1、2 從仙緣得到
 const IMG={},ANC={qing:.66,mo:.66,li:.71,qing1:.68,qing2:.69,mo1:.61,mo2:.66,li1:.66,li2:.78,yan:.68,yan1:.72,yan2:.76},HF={},HN=10;
 const im=k=>IMG[k]||(IMG[k]=load(k));for(const k of['','-run'])im('qing'+k);
@@ -82,12 +83,14 @@ const HUE={gold:['#d3b05a','#a3781f','#4f3708'],flag:['#cf7a5e','#a33a26','#4e17
 const KIND={nova:'ice',rime:'ice',ice:'ice',bolt:'thunder',arcs:'thunder',volt:'thunder',tide:'water',grow:'wood',thorn:'wood',tree:'wood',rock:'earth',cone:'fire',drake:'fire',gourd:'wine',toss:'wine',wine:'wine',hook:'iron',net:'iron'},LKS=['qing','qing1','qing2','mo','mo1','mo2','li','li1','li2','yan','yan1','yan2'];
 // CP 是正在畫的配色；0 表示照原圖
 let CP=0;const TS={fx0:0,fx1:1,fx2:2,fx3:3,ax0:0,ax1:1,ax2:2,ax3:3,ay0:0,ay1:1,ay2:2,ay3:3,bz0:0,bz1:1,bz2:2,bz3:3,cz0:0,cz1:1,cz2:2,cz3:3},TN={},hue=()=>HUE[CP]||HUE[G&&G.lk]||HUE.qing,setCP=k=>CP=KIND[k]||'self';
-const ramp=T=>{const h=hue();return T?[h[2],mixC(h[0],'#ffffff',T>1?.3:.45)]:[h[1],'#f2f4ee']};
+// 冷色直接漸變到金色會變成髒髒的橄欖綠，所以分開：鋪底的大範圍（WD）用本色水墨，劍、鶴、魚、花這類主體用純淨的鎏金
+const cool=x=>parseInt(x.slice(1,3),16)<Math.max(parseInt(x.slice(3,5),16),parseInt(x.slice(5,7),16))+6;
+const ramp=T=>{const h=hue();if(T>1&&cool(h[1]))return WD?[mixC(h[1],h[2],T>2?.35:.15),'#f8f1dc']:T>2?[mixC('#8a5f16',h[2],.1),'#fdebb4']:[mixC('#80602a',h[2],.15),'#f5e5b8'];return T>2?[mixC(h[1],h[2],.22),'#ffe7a6']:T>1?[mixC(h[1],h[2],.45),'#f3dfae']:T?[h[2],mixC(h[0],'#ffffff',.45)]:[h[1],'#f2f4ee']};
 function mixC(a,b,t){const f=s=>[1,3,5].map(i=>parseInt(s.slice(i,i+2),16)),p=f(a),q=f(b);return'#'+p.map((v,i)=>Math.round(v+(q[i]-v)*t).toString(16).padStart(2,'0')).join('')}
-// 把一格特效轉成灰階，再把暗處染成深色、亮處染成淺色；五星與化形另外貼上泥金，金與本色分開，不混成濁色。結果存起來重用
-function tint(k,i){const T=TS[k],[a,b]=ramp(T),K=k+i+a+b;return TN[K]||(TN[K]=(()=>{const m=SH[k],s=m.naturalWidth/3,pic=c=>c.drawImage(m,i%3*s,(i/3|0)*s,s,s,0,0,s,s),dye=(a,b)=>mk(s,s,c=>{const f=(op,col)=>{c.globalCompositeOperation=op;c.fillStyle=col;c.fillRect(0,0,s,s)};pic(c);f('saturation','#777777');f('screen',a);f('multiply',b);c.globalCompositeOperation='destination-in';pic(c)}),o=dye(a,b);if(T<2)return o;
- const au=T>2&&k[1]!=='z'?mk(s,s,pic):dye('#9a6214','#ffe9a4'),g=mk(s,s,c=>{c.drawImage(au,0,0);c.globalCompositeOperation='destination-in';const l=c.createLinearGradient(0,s*.85,s,s*.15),P=T>2?[[0,1],[.42,1],[.47,.35],[.52,.35],[.57,1],[1,1]]:[[0,0],[.22,.1],[.32,1],[.42,1],[.52,.05],[.68,.05],[.78,1],[1,1]];for(const[p,v]of P)l.addColorStop(p,`rgba(0,0,0,${v})`);c.fillStyle=l;c.fillRect(0,0,s,s)}),x=mk(s,s,c=>{c.drawImage(o,0,0);c.globalCompositeOperation='source-atop';c.drawImage(g,0,0)});return x})())}
-const tc=T=>{const h=hue();return T>2?['#b57a22','#f8ecc8','#5e2f08']:T>1?[mixC(h[1],'#c08a2c',.55),'#f8ecc8',h[2]]:[h[T],mixC(h[0],'#ffffff',.75),h[2]]},tier=L=>L>5?3:L>4?2:L>2?1:0;
+// 把一格特效轉成灰階，再把暗處染成本色、亮處染成淺色。五星與化形的亮處帶一點淡金，不貼大塊金，疊在一起才不會混濁。結果存起來重用
+// 化形的原圖有深藍斑塊，改用同形狀、濃淡均勻的第三階圖來染
+function tint(k,i){const T=TS[k],[a,b]=ramp(T),K=k+i+a+b;return TN[K]||(TN[K]=(()=>{const m=SH[T>2&&k[1]!=='z'?k.slice(0,-1)+2:k],s=m.naturalWidth/3,pic=c=>c.drawImage(m,i%3*s,(i/3|0)*s,s,s,0,0,s,s);return mk(s,s,c=>{const f=(op,col)=>{c.globalCompositeOperation=op;c.fillStyle=col;c.fillRect(0,0,s,s)};pic(c);f('saturation','#777777');f('screen',a);f('multiply',b);c.globalCompositeOperation='destination-in';pic(c)})})())}
+const tc=T=>{const h=hue();return T>1?[mixC(h[1],'#c99a3c',T>2?.4:.25),'#fff1c9',h[2]]:[h[T],mixC(h[0],'#ffffff',.75),h[2]]},tier=L=>L>5?3:L>4?2:L>2?1:0;
 const glow=(c,x,y,r,col,a)=>{const g=c.createRadialGradient(x,y,0,x,y,r),k=c.globalAlpha;g.addColorStop(0,col);g.addColorStop(1,col+'00');c.globalAlpha=k*a;c.fillStyle=g;c.fillRect(x-r,y-r,r*2,r*2);c.globalAlpha=k};
 // 特效拼圖格：0 劍 1 刀光 2 爆 3 環 4 劍氣 5 靈鳥 6 八卦 7 雷 8 火花；fxc：0-2 火 3-5 藍火 6 冰 7 魂 8 隕火
 const mid=(c,k,i,s)=>dr(c,k,i,-s/2,-s/2,s);
