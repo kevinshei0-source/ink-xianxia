@@ -11,12 +11,12 @@ function stroke(c,pts,w,col,dry=0){
   if(!(dry&&t>.55&&i%2)){c.lineWidth=Math.max(.25,w*Math.sin(Math.PI*(.12+.88*t))*(1-.25*t));c.beginPath();c.moveTo(px,py);c.lineTo(x,y);c.stroke()}px=x;py=y}
 }
 // 拼圖：k 是檔名，i 是第幾格
-const ready=m=>!!m&&m.complete===true&&m.naturalWidth>0,SH={},COL={fx0:3,fx1:3,fx2:3,fx3:3,fxc:3,ax0:3,ax1:3,ax2:3,ax3:3,foes:3,boss:3,scn:3,foes2:3,scn2:3,ice:3,mot:3};
+const ready=m=>!!m&&m.complete===true&&m.naturalWidth>0,SH={},COL={fx0:3,fx1:3,fx2:3,fx3:3,fxc:3,ax0:3,ax1:3,ax2:3,ax3:3,ay0:3,ay1:3,ay2:3,ay3:3,foes:3,boss:3,scn:3,foes2:3,scn2:3,ice:3,mot:3};
 const load=n=>{const m=new Image();m.src='img/'+n+'.webp';return m};for(const k in COL)SH[k]=load(k);const PAPIMG=load('paper');
 function dr(c,k,i,x,y,w,h=w){const m=SH[k];if(!ready(m))return;if(CP&&TS[k]!==undefined){c.drawImage(tint(k,i),x,y,w,h);return}const n=COL[k],s=m.naturalWidth/n;c.drawImage(m,i%n*s,(i/n|0)*s,s,s,x,y,w,h)}
-// 人物造型分三階：素衣（白綠藍）、靈甲（紫紅）、仙鎧（金彩），由袍的品質決定
-const LK=q=>q>4?'2':q>2?'1':'',IMG={},ANC={qing:.66,mo:.66,li:.71,qing1:.68,qing2:.69,mo1:.61,mo2:.66,li1:.66,li2:.78},HF={},HN=10;
-const im=k=>IMG[k]||(IMG[k]=load(k));for(const id of['qing','mo','li'])for(const k of['','-run'])im(id+k);
+// 每位角色三套造型：空字串是入門就有的，1、2 從仙緣得到
+const IMG={},ANC={qing:.66,mo:.66,li:.71,qing1:.68,qing2:.69,mo1:.61,mo2:.66,li1:.66,li2:.78,yan:.68,yan1:.72,yan2:.76},HF={},HN=10;
+const im=k=>IMG[k]||(IMG[k]=load(k));for(const k of['','-run'])im('qing'+k);
 function heroFrame(id,n,dark){const m=im(id+'-run'),k=id+n+(dark?'d':'');if(!ready(m))return null;return HF[k]||(HF[k]=(()=>{const h=250,s=h/m.naturalHeight,w=m.naturalWidth*s|0;let f=mk(w+24,h+30,c=>{c.imageSmoothingQuality='high';for(let x=0;x<w;x+=3){const q=Math.max(0,.62-x/w)/.62,dy=Math.sin(x*.05+n/HN*TAU)*12*q**1.2;c.drawImage(m,x/s,0,3.6/s,m.naturalHeight,x+12,15+dy,3.6,h)}
  if(dark){c.globalCompositeOperation='source-atop';c.fillStyle='rgba(10,10,14,.84)';c.fillRect(0,0,w+24,h+30)}});if(dark){const b=f;f=mk(w+24,h+30,c=>{c.shadowColor='#e0301f';c.shadowBlur=12;c.drawImage(b,0,0);c.drawImage(b,0,0)})}f.ax=12+w*ANC[id];f.ay=h+13;return f})())}
 // 腳底為原點，h 為身高
@@ -35,8 +35,8 @@ function pine(c,x,y,s,al=1){c.save();c.translate(x,y);c.scale(s,s);c.globalAlpha
 function maple(c,w,h){const r=seeded(7);stroke(c,[w+10,h*.06,w*.82,h*.13,w*.58,h*.1],11,'#3a3230',1);stroke(c,[w*.86,h*.11,w*.8,h*.19,w*.7,h*.23],6,'#3a3230',1);stroke(c,[w*.75,h*.115,w*.68,h*.06,w*.6,h*.045],4,'#3a3230',1);
  for(let i=0;i<120;i++){const x=w*(.55+r()*.47),y=h*(.01+r()*.2+(x/w-.55)*.13),s=3+r()*6;c.save();c.translate(x,y);c.rotate(r()*6);c.globalAlpha=.45+r()*.5;shape(c,c=>{for(let k=0;k<5;k++){const a=k*TAU/5;c.moveTo(0,0);c.quadraticCurveTo(Math.cos(a-.4)*s*.7,Math.sin(a-.4)*s*.7,Math.cos(a)*s,Math.sin(a)*s);c.quadraticCurveTo(Math.cos(a+.4)*s*.7,Math.sin(a+.4)*s*.7,0,0)}},['#a8462c','#bf6236','#8c3a28'][i%3]);c.restore()}}
 // 立繪：緩慢呼吸、飄葉。doll 為真時是裝備頁的試衣台（人物完整入鏡）
-function portrait(cv,id,eq,t,doll){const d=Math.min(devicePixelRatio||1,2),w=cv.clientWidth,h=cv.clientHeight,wq=eq.weapon[1],rq=eq.robe[1],hq=eq.hat[1],bq=eq.boot[1],m=im(id+LK(rq));if(!w)return;if(cv.width!==(w*d|0)||cv.height!==(h*d|0)){cv.width=w*d;cv.height=h*d}
- const c=cv.getContext('2d');c.setTransform(d,0,0,d,0,0);c.fillStyle='#efece5';c.fillRect(0,0,w,h);if(!ready(m))return;const b=1.015+.012*Math.sin(t*.9),z=(doll?h*1.02/m.naturalHeight:Math.max(w/m.naturalWidth,h*.83/m.naturalHeight))*b,W=m.naturalWidth*z,H=m.naturalHeight*z,x0=(w-W)*(doll?.5:{qing:.55,mo:.5,li:.5}[id]),y0=doll?(h-H)/2:-H*.012;c.imageSmoothingQuality='high';c.drawImage(m,x0,y0,W,H);
+function portrait(cv,lk,eq,t,doll){const d=Math.min(devicePixelRatio||1,2),w=cv.clientWidth,h=cv.clientHeight,id=lk.replace(/\d/,''),m=im(lk);if(!w)return;if(cv.width!==(w*d|0)||cv.height!==(h*d|0)){cv.width=w*d;cv.height=h*d}
+ const c=cv.getContext('2d');c.setTransform(d,0,0,d,0,0);c.fillStyle='#efece5';c.fillRect(0,0,w,h);if(!ready(m))return;const b=1.015+.012*Math.sin(t*.9),z=(doll?h*1.02/m.naturalHeight:Math.max(w/m.naturalWidth,h*.83/m.naturalHeight))*b,W=m.naturalWidth*z,H=m.naturalHeight*z,x0=(w-W)*(doll?.5:{qing:.55,mo:.5,li:.5,yan:.42,yan2:.9}[lk]??.5),y0=doll?(h-H)/2:-H*.012;c.imageSmoothingQuality='high';c.drawImage(m,x0,y0,W,H);
  for(let i=0;i<9;i++){const u=(t*.045*(1+i%3*.3)+i*.37)%1,x=w*(1.05-u*.9)+Math.sin(t+i*2)*22-(i%4)*30,y=h*u*.8;c.save();c.translate(x,y);c.rotate(t*.8+i);c.globalAlpha=.7*Math.sin(u*Math.PI);shape(c,c=>c.ellipse(0,0,5.5,2.3,0,0,TAU),id==='mo'?INK:'#b4512f');c.restore()}c.globalAlpha=1}
 // 妖怪：第幾格、畫多大
 const FI={ghost:0,fox:1,ox:2,crow:3,lamp:4,elite:5},FZ={ghost:80,fox:78,ox:100,crow:86,lamp:80,elite:158},FW={};
@@ -70,10 +70,11 @@ const HALO=mk(128,128,c=>{const g=c.createRadialGradient(64,64,0,64,64,64);g.add
 const HUE={ice:['#6f9fb4','#2f6f92','#143a55'],thunder:['#6b86ad','#33568f','#182c55'],water:['#5fa39c','#1f7478','#0c3f49'],wood:['#7f9f5e','#4c7a3a','#22431f'],earth:['#b39a72','#85673f','#45311b'],
  qing:['#7895a3','#3b6c86','#1c3d52'],qing1:['#7c8a94','#3f4f5d','#1b2631'],qing2:['#7f9db8','#2c5885','#12304f'],
  mo:['#7ba08c','#3f7560','#1d4236'],mo1:['#a58a68','#7a4f26','#2b2420'],mo2:['#77787a','#34363a','#121316'],
- li:['#d79a6c','#bf5f2a','#6a2a14'],li1:['#e3a08a','#cc6549','#7a3022'],li2:['#cf8f52','#a04a22','#56190f']};
-const KIND={nova:'ice',rime:'ice',ice:'ice',bolt:'thunder',arcs:'thunder',volt:'thunder',tide:'water',grow:'wood',thorn:'wood',tree:'wood',rock:'earth'},LKS=['qing','qing1','qing2','mo','mo1','mo2','li','li1','li2'];
+ li:['#d79a6c','#bf5f2a','#6a2a14'],li1:['#e3a08a','#cc6549','#7a3022'],li2:['#cf8f52','#a04a22','#56190f'],
+ yan:['#b89a68','#86602c','#38281a'],yan1:['#98a5ad','#53636e','#222b32'],yan2:['#7c90b4','#30487c','#141f42'],fire:['#dc9160','#b4441e','#5a1a0c'],wine:['#cfa25a','#9a6820','#4a2e0e'],iron:['#87939b','#46535d','#1d252b']};
+const KIND={nova:'ice',rime:'ice',ice:'ice',bolt:'thunder',arcs:'thunder',volt:'thunder',tide:'water',grow:'wood',thorn:'wood',tree:'wood',rock:'earth',cone:'fire',drake:'fire',gourd:'wine',toss:'wine',wine:'wine',hook:'iron',net:'iron'},LKS=['qing','qing1','qing2','mo','mo1','mo2','li','li1','li2','yan','yan1','yan2'];
 // CP 是正在畫的配色；0 表示照原圖
-let CP=0;const TS={fx0:0,fx1:1,fx2:2,fx3:3,ax0:0,ax1:1,ax2:2,ax3:3},TN={},hue=()=>HUE[CP]||HUE[G&&G.lk]||HUE.qing,setCP=k=>CP=KIND[k]||'self';
+let CP=0;const TS={fx0:0,fx1:1,fx2:2,fx3:3,ax0:0,ax1:1,ax2:2,ax3:3,ay0:0,ay1:1,ay2:2,ay3:3},TN={},hue=()=>HUE[CP]||HUE[G&&G.lk]||HUE.qing,setCP=k=>CP=KIND[k]||'self';
 const ramp=T=>{const h=hue();return T?[h[2],mixC(h[0],'#ffffff',T>1?.3:.45)]:[h[1],'#f2f4ee']};
 function mixC(a,b,t){const f=s=>[1,3,5].map(i=>parseInt(s.slice(i,i+2),16)),p=f(a),q=f(b);return'#'+p.map((v,i)=>Math.round(v+(q[i]-v)*t).toString(16).padStart(2,'0')).join('')}
 // 把一格特效轉成灰階，再把暗處染成深色、亮處染成淺色；五星與化形另外貼上泥金，金與本色分開，不混成濁色。結果存起來重用
