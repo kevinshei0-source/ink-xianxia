@@ -52,6 +52,6 @@ function ornGame(c){const g=G,o=g.orn;if(!g.rk||!o)return;c.fillStyle='rgba(34,3
 const HO={p:-9,t:0};
 function ornTap(){HO.p=HO.t;SFX.cut()}
 const orbBtn=()=>relicRank(SV.ch)?`<button class="orb" data-orb aria-label="看${RL[SV.ch].n}的動作"><canvas></canvas></button>`:'';
-function ornHome(ch,t){const q=document.querySelector((view==='bag'?'.doll':'#who')+' .orb canvas');HO.t=t;if(!q||!ready(SH.rk))return;const d=Math.min(devicePixelRatio||1,2),w=q.clientWidth,h=q.clientHeight;if(!w)return;if(q.width!==Math.round(w*d)||q.height!==Math.round(h*d)){q.width=Math.round(w*d);q.height=Math.round(h*d)}const c=q.getContext('2d'),T=ORT[ch]*1.7,u=(t-HO.p)/T,z=Math.min(w,h)*{qing:.78,yan:.8,mo:.72,li:.82}[ch];c.setTransform(d,0,0,d,0,0);c.clearRect(0,0,w,h);
+function ornHome(ch,t){const q=document.querySelector((view==='bag'?'.doll':'#who')+' .orb canvas');HO.t=t;if(!q||!ready(SH.rk))return;const d=Math.min(devicePixelRatio||1,3),w=q.clientWidth,h=q.clientHeight;if(!w)return;if(q.width!==Math.round(w*d)||q.height!==Math.round(h*d)){q.width=Math.round(w*d);q.height=Math.round(h*d)}const c=q.getContext('2d'),T=ORT[ch]*1.7,u=(t-HO.p)/T,z=Math.min(w,h)*{qing:.78,yan:.8,mo:.72,li:.82}[ch];c.setTransform(d,0,0,d,0,0);c.clearRect(0,0,w,h);
  c.fillStyle='rgba(34,37,42,.16)';c.beginPath();c.ellipse(w/2,h*.94,w*.2,h*.026,0,0,TAU);c.fill();
  ornDraw(c,ch,w/2,h*{qing:.54,yan:.5,mo:.48,li:.42}[ch]+Math.sin(t*1.5)*z*.03,z,{yaw:ch==='yan'||ch==='mo'?t*.8:t*.6,t,fill:.85,op:u>0&&u<1?u:0,sw:Math.sin(t*1.4)*.1})}
