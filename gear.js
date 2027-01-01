@@ -6,8 +6,8 @@ Object.assign(SPR,{qing:['s4',0],mo:['s4',1],li:['s4',2],_gold:['s4',3],_stone:[
 ['frost','rain','tiger','prison','wave','vine','rock'].forEach((k,i)=>{SPR[k]=['s5',i];SPR[k+'+']=['s6',i]});
 ['breath','gourd','shade','hook'].forEach((k,i)=>{SPR[k]=['s7',i];SPR[k+'+']=['s8',i]});
 ['cd','dur','hp','atk','count','area','speed','pick'].forEach((k,i)=>SPR[k]=['s3',i]);
-const spr=(f,i,c,r)=>`<i class="ic" style="background-image:url(img/${f}.webp);background-size:${c*100}% ${r*100}%;background-position:${i%c/(c-1)*100}% ${(i/c|0)/(r-1)*100}%"></i>`;
-for(const k in FB)SPR[k]=FB[k].i;SPR.vein=['s1',5];
+const spr=(f,i,c,r)=>`<i class="ic" style="background-image:url(img/${f}.webp);background-size:${c*100}% ${r*100}%;background-position:${i%c/(c-1)*100}% ${(i/c|0)/(r-1)*100}%${f[0]==='r'?';background-color:#e6dbc3':''}"></i>`;
+for(const k in FB)SPR[k]=FB[k].i;for(const k in RL)SPR['r'+k]=['rl',RL[k].i];for(const k in NS)SPR['n'+k]=['rs',NS[k].i];SPR._soul=['rl',4];SPR.vein=['s1',5];
 // 心法一列：效果與它能助哪兩門化形
 const psRow=(c,p)=>`<div class="it">${ico(p)}<div><strong>${PASS[p].n}</strong><small>${PASS[p].d}</small><small class="gold">可助「${c.arts.filter(a=>TREAS[a].pair===p).map(a=>TREAS[a].n).join('、')}」化形</small></div></div>`;
 const ico=(k,evo)=>{if(k==='_star')return `<i class="ic" style="background:url(img/${"star-i"}.webp) center/cover"></i>`;if(FB[k])return spr(...FB[k].i,4,3);const[f,i,n]=SPR[evo?k+'+':k];return spr(f,i,n||3,3)},gico=(k,q)=>spr('i-'+k,q,4,2);
@@ -41,7 +41,7 @@ function bagPane(){const g=[],m={};for(const it of [...SV.items].sort((a,b)=>wor
  const eq=eqOut(),S=statOf(eq);
  const slot=s=>{const t=byId(SV.on[s]);return `<div class="sl">${tile(t.k,t.q,{id:t.i,fx:hasFx(t)})}<strong>${SLOT[s]}</strong><span class="nm q${t.q}">${IC[t.k].n}</span><small>${shortTx(t)}</small></div>`};
  const af=[];for(const s in SLOT){const t=byId(SV.on[s]);for(const f of t.a)af.push({f,t,s})}af.sort((a,b)=>(AFX[b.f[0]].fx?1:0)-(AFX[a.f[0]].fx?1:0));
- const tabs=[['eq','裝備'],['look','造型'],['star','命星'],['arts','法術']],up1=Object.keys(SLOT).some(s=>bestOf(s)!==byId(SV.on[s]));
+ const tabs=[['eq','裝備'],['relic','專武'],['look','造型'],['star','命星'],['arts','法術']],up1=Object.keys(SLOT).some(s=>bestOf(s)!==byId(SV.on[s]));
  const body={eq:()=>`${note?`<p class="ok" role="status">${note}</p>`:''}<button class="go ${up1?'':'alt'}" data-x="best" ${up1?'':'disabled'}>${up1?'一鍵裝最強':'身上已經是最強的'}</button>
  <h3>面板</h3><div class="stat">${S.rows.map(([a,b])=>`<div><small>${a}</small><b>${b}</b></div>`).join('')}</div>
  <h3>生效詞條　<small>${af.length} 條</small></h3>${af.length?`<div class="afs">${af.map(({f,t,s})=>`<div class="afr"><i class="src q${t.q}">${SLOT[s]}</i>${afLine(f,t.q)}</div>`).join('')}</div>`:'<p class="tip">目前沒有詞條。紫色以上的裝備才會帶詞條。</p>'}
@@ -49,9 +49,9 @@ function bagPane(){const g=[],m={};for(const it of [...SV.items].sort((a,b)=>wor
  <button class="go alt" data-x="fuse">一鍵合成</button>
  <div class="seg">${[['all','全部'],['weapon','武器'],['armor','防具']].map(([k,n])=>`<button data-f="${k}" class="${flt===k?'on':''}">${n}</button>`).join('')}</div>
  <div class="grid">${g.map(({it,n})=>tile(it.k,it.q,{id:it.i,n,on:worn(it),fx:hasFx(it),up:better(it)})).join('')}</div><p class="tip">綠點代表比身上同一種的強。武器決定出招的樣子，每位角色會記得自己帶哪一把；防具大家共用。</p>`,
-  look:()=>lookPane(SV.ch),star:()=>starBody(SV.ch),arts:()=>artsBody(SV.ch)}[pg];
- return `<div class="doll"><canvas id="doll"></canvas>${artBtn()}<div class="lkn"><b>${CHARS[SV.ch].n}</b><small>${LOOK[SV.ch][SV.look[SV.ch]||0]}</small><p>戰力 <b>${S.pw}</b></p></div><div class="col">${slot('weapon')}${slot('hat')}</div><div class="col r">${slot('robe')}${slot('boot')}</div></div>
- ${picks()}<div class="seg pgs">${tabs.map(([k,n])=>`<button data-pg="${k}" class="${pg===k?'on':''}" aria-pressed="${pg===k}">${n}${k==='eq'&&up1?'<u></u>':''}</button>`).join('')}</div>${body()}`}
+  relic:()=>relicBody(SV.ch),look:()=>lookPane(SV.ch),star:()=>starBody(SV.ch),arts:()=>artsBody(SV.ch)}[pg];
+ return `<div class="doll"><canvas id="doll"></canvas>${artBtn()}<div class="lkn"><b>${CHARS[SV.ch].n}</b><small>${LOOK[SV.ch][SV.look[SV.ch]||0]}</small><p>戰力 <b>${S.pw}</b></p></div><div class="col">${slot('weapon')}${relicSlot(SV.ch)}${slot('hat')}</div><div class="col r">${slot('robe')}${slot('boot')}</div></div>
+ ${picks()}<div class="seg pgs">${tabs.map(([k,n])=>`<button data-pg="${k}" class="${pg===k?'on':''}" aria-pressed="${pg===k}">${n}${k==='eq'&&up1||k==='relic'&&canForge(SV.ch)?'<u></u>':''}</button>`).join('')}</div>${body()}`}
 let pg='eq';
 // 各部位最強的一件；武器只在同一種裡比，不會改掉出招方式
 const bestOf=s=>{const w=byId(SV.on[s]);return SV.items.filter(x=>slotOf(x.k)===s&&(s!=='weapon'||x.k===w.k)).reduce((a,b)=>score(b)>score(a)?b:a,w)};
@@ -64,7 +64,7 @@ const score=it=>Math.round(SCQ[it.q]*(CHARS[SV.ch].fav===it.k?1.15:1)+it.a.reduc
 const shortTx=t=>WEAPONS[t.k]?`傷害 +${Math.round(QM[t.q]*100)}%`:IC[t.k].f(IC[t.k].v[t.q]);
 function statOf(eq){const o=G;newRun(SV.ch,eq,META());const g=G,S=g.S,p=v=>Math.round(v*100)+'%';G=o;
  const lk=lkOf(SV.ch),lt=tierOf(lk),pw=Object.keys(SLOT).reduce((s,k)=>s+score(byId(SV.on[k])),0)+laOf(lk).reduce((s,f)=>s+(AFX[f[0]].fx?150:70)*QX[LKQ[lt]]*(.6+.4*f[1]),0);
- return{pw:Math.round(pw*(1+.12*starN(SV.ch))*(1+LPC[lt]/100)*(1+.015*SV.vein)),rows:[['氣血',g.hpMax],['攻擊',Math.round(100*S.atk*S.main)],['會心率',p(S.crit)],['會心傷害',p(S.cdm)],['減傷',p(1-S.dr)],['移動速度',Math.round(S.sp)],['出招間隔',p(S.cd)],['招式範圍',p(S.area)],['對妖王',p(S.boss)],['每秒回血',S.regen.toFixed(1)],['撿取範圍',Math.round(S.pick)],['修為',p(S.xp)]]}}
+ return{pw:Math.round(pw*(1+.12*starN(SV.ch))*(1+.12*relicRank(SV.ch))*(1+LPC[lt]/100)*(1+.015*SV.vein)),rows:[['氣血',g.hpMax],['攻擊',Math.round(100*S.atk*S.main)],['會心率',p(S.crit)],['會心傷害',p(S.cdm)],['減傷',p(1-S.dr)],['移動速度',Math.round(S.sp)],['出招間隔',p(S.cd)],['招式範圍',p(S.area)],['對妖王',p(S.boss)],['每秒回血',S.regen.toFixed(1)],['撿取範圍',Math.round(S.pick)],['修為',p(S.xp)]]}}
 // 裝備詳情
 function detail(id,msg=''){const it=byId(id);if(!it)return closeOv();const SL=slotOf(it.k),W=WEAPONS[it.k],C=CHARS[SV.ch],cur=byId(SV.on[SL]),seenK={},alt=SV.items.filter(x=>slotOf(x.k)===SL).sort((a,b)=>worn(b)-worn(a)||(W?(b.k===C.fav)-(a.k===C.fav):0)||score(b)-score(a)).filter(x=>{if(x.q>2||worn(x)||x===it)return 1;const z=x.k+x.q;return seenK[z]?0:seenK[z]=1});const m=it.q<6?pickMats(it):null,on=worn(it),last=lastOne(it);let sure=0;
  over(`<div class="sheet"><div class="hd">${tile(it.k,it.q,{big:1})}<div><h2>${gname(it.k,it.q)}</h2><p>${mainTx(it.k,it.q)}</p>${C.fav===it.k?`<p class="jade">${C.n}的本命武器，傷害再 +15%</p>`:W?`<p class="wrn">${C.n}的本命是${WEAPONS[C.fav].n}。${on?'現在':'換上後'}會改用${W.n}的招式，沒有本命加成。</p>`:''}<p class="cmp">戰力 <b>${score(it)}</b>${on?'':(d=>`　<b class="${d>0?'upx':'dnx'}">${d>0?'▲ +'+d:d<0?'▼ '+d:'相同'}</b>`)(score(it)-score(byId(SV.on[slotOf(it.k)])))}</p></div></div>
@@ -91,7 +91,7 @@ function refine(id,L0){const it=L0?lookIt(L0):byId(id),lk=new Set();let nx=null;
   if(d.a==='go'){const c=cost();if(SV.stone<c||nx)return;SV.stone-=c;{const kp=it.a.map((f,i)=>lk.has(i)?f:null);nx=L0?rollLook(tierOf(L0),kp):rollAf(it.q,it.k,kp)}save();nx.some((f,i)=>!lk.has(i)&&AFX[f[0]].fx)?SFX.up():SFX.note(4);paint()}}}
 // ---- 圖鑑 ----
 let dex='gear',mo='dex';
-const TOOLS=[['gift','一套彩色裝備、300 洗練石'],['gift2','寒潭、靈脈全通、全部法器'],['gift6','五個大關的十關全開'],['gift4','目前角色六星全亮'],['gift5','全部角色與造型'],['gift3','40 籤（可重複拿）']];
+const TOOLS=[['gift','一套彩色裝備、300 洗練石'],['gift2','寒潭、靈脈全通、全部法器'],['gift6','五個大關的十關全開'],['gift7','四把專武升到五階'],['gift4','目前角色六星全亮'],['gift5','全部角色與造型'],['gift3','40 籤（可重複拿）']];
 function morePane(){return `<h2>更多</h2><div class="seg">${[['dex','圖鑑'],['set','設定'],['tool','試玩工具']].map(([k,n])=>`<button data-mo="${k}" class="${mo===k?'on':''}">${n}</button>`).join('')}</div>${mo==='dex'?dexPane():mo==='set'?sets():`<p>這些只給試玩用，讓你不用慢慢養就能看到後期。用了會直接改變這支手機裡的進度。</p>${note?`<p class="ok" role="status">${note}</p>`:''}${TOOLS.map(([k,n])=>`<div class="it"><div><strong>${n}</strong></div><button data-x="${k}">領取</button></div>`).join('')}`}`}
 function dexPane(){const seg=`<div class="seg">${[['gear','裝備'],['look','造型'],['fx','神通'],['art','招式']].map(([k,n])=>`<button data-d="${k}" class="${dex===k?'on':''}">${n}</button>`).join('')}</div>`;let h='';
  if(dex==='gear')h=`<p>由低到高：白、綠、藍、紫、紅、金、彩。紫色起有詞條，依序 1、2、3、4 條。</p>${Object.keys(IC).map(k=>`<h3>${IC[k].n}</h3><div class="row7">${QN.map((_,q)=>tile(k,q)).join('')}</div>`).join('')}`;
@@ -103,7 +103,7 @@ function dexPane(){const seg=`<div class="seg">${[['gear','裝備'],['look','造
 function gift(){SV.gift=1;SV.stone+=300;for(const k in IC){const it=add(k,6);if(!WEAPONS[k]||k===CHARS[SV.ch].fav)SV.on[slotOf(k)]=it.i}SV.wps[SV.ch]=SV.on.weapon;note='已領取並裝備：七件彩色裝備、300 洗練石'}
 
 // ---- 局外養成：靈脈、突破、法器、寶箱 ----
-const META=()=>{const c=SV.ch;return{vein:SV.vein,brk:SV.brk[c]||1,fb:(SV.fbOn[c]||[]).slice(0,fbMax()),area:SV.area,lk:lkOf(c),star:starN(c),lv:stCur(),pill:Math.min(SV.pill,pillCap(stCur())),lt:tierOf(lkOf(c)),la:[null,LKQ[tierOf(lkOf(c))],laOf(lkOf(c))]}};
+const META=()=>{const c=SV.ch;return{vein:SV.vein,brk:SV.brk[c]||1,fb:(SV.fbOn[c]||[]).slice(0,fbMax()),area:SV.area,lk:lkOf(c),star:starN(c),lv:stCur(),pill:Math.min(SV.pill,pillCap(stCur())),lt:tierOf(lkOf(c)),rl:relicRank(c),box:c==='qing'?boxOn():[],la:[null,LKQ[tierOf(lkOf(c))],laOf(lkOf(c))]}};
 const fbMax=()=>SV.vein>=20?3:2,fbOwner=id=>Object.keys(CHARS).find(c=>CHARS[c].arts.includes(fbArt(id)));
 const OPEN={bag:()=>SV.runs>0||SV.gift||SV.gift2,cave:()=>SV.runs>0||SV.vein>0||SV.gift2},LOCKT={bag:'打完第一局就會開啟',cave:'打完第一局就會開啟'};
 // 佩戴：同一門法術只能一件，欄位滿了換掉最早的
@@ -135,7 +135,7 @@ function mapView(sel=SV.area,msg=''){if(!areaOpen(sel))sel=0;const A=AREAS[sel],
  <div class="srl"><p>${A.rule}</p>${stRules(n)}<p class="jade">${stAid(n)}</p></div>
  <div class="pil">${ico('_heal')}<p><b>續命丹</b>　帶 ${Math.min(SV.pill,cap)}／${cap}<small>倒下時自動服用，沒用到會留著</small></p><button data-pl ${SV.pill>=cap||SV.gold<pillPrice()?'disabled':''}>${SV.pill>=cap?'已帶滿':pillPrice()+' 靈石'}</button></div>
  <div class="chs">${CH3.map(([n,d],i)=>`<button data-h="${i}" class="s${ch[i]}" ${ch[i]===1?'':'disabled'}>${ico('_chest')}<b>${ch[i]===1?'點我開啟':n}</b><small>${ch[i]===2?'已開啟':d}</small></button>`).join('')}</div>
- <p class="rec">推薦戰力 ${rc}　<span class="${pw>=rc?'upx':'dnx'}">你 ${pw}</span>　破關得 ${winTick(sel,n)+(n>stDone(sel)?firstTick(n):0)} 籤</p>
+ <p class="rec">推薦戰力 ${rc}　<span class="${pw>=rc?'upx':'dnx'}">你 ${pw}</span>　破關得 ${winTick(sel,n)+(n>stDone(sel)?firstTick(n):0)} 籤</p>${relicPrize(sel,n)?`<p class="rec gold">首次破關　<b>${relicPrize(sel,n)}</b></p>`:''}
  <div class="two"><button class="go alt" data-a="x">返回</button><button class="go" data-a="go">入劫</button></div></div>`);
  $('ov').onclick=e=>{const b=e.target.closest('button');if(!b||performance.now()<lock)return;const d=b.dataset,y=$('ov').scrollTop,re=(i,m)=>{mapView(i,m);$('ov').scrollTop=y;lock=0};SFX.ui();
   if(d.m!==undefined){const i=+d.m;if(!areaOpen(i))return re(sel,`破了${AREAS[i-1].n}第五關，${AREAS[i].n}就會開啟。`);SV.area=i;save();return re(i)}
@@ -146,4 +146,4 @@ function openCh(a,i){if(chSt(a)[i]!==1)return;SV.chest[a][i]=2;const f=gainFb(),
 function gift2(){SV.gift2=1;SV.vein=20;SV.clr[0]=1;SV.sd[0]=Math.max(5,stDone(0));SV.fb=Object.keys(FB);joinUp();for(const c in CHARS)SV.fbOn[c]=CHARS[c].arts.slice(0,3).map(a=>a+'A');note=`寒潭、靈脈與 ${SV.fb.length} 件法器都打開了`}
 function gift4(){const c=SV.ch;SV.star[c]=6;tidyStar();note=CHARS[c].n+'的六顆命星全亮了'}
 function gift5(){for(const c in CHARS)if(!hasC(c))SV.chars.push(c);for(const k of LOOKS)if(!hasL(k))gainLook(k);note='四位角色與十六套造型都到手了'}
-function gift6(){SV.sd=[10,10,10,10,10];SV.clr=[1,1,1,1,1];joinUp();note='五十關都可以選了'}
+function gift6(){SV.sd=[10,10,10,10,10];SV.clr=[1,1,1,1,1];joinUp();relicBox();note='五十關都可以選了'}
