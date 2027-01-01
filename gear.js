@@ -50,7 +50,7 @@ function bagPane(){const g=[],m={};for(const it of [...SV.items].sort((a,b)=>wor
  <div class="seg">${[['all','全部'],['weapon','武器'],['armor','防具']].map(([k,n])=>`<button data-f="${k}" class="${flt===k?'on':''}">${n}</button>`).join('')}</div>
  <div class="grid">${g.map(({it,n})=>tile(it.k,it.q,{id:it.i,n,on:worn(it),fx:hasFx(it),up:better(it)})).join('')}</div><p class="tip">綠點代表比身上同一種的強。武器決定出招的樣子，每位角色會記得自己帶哪一把；防具大家共用。</p>`,
   relic:()=>relicBody(SV.ch),look:()=>lookPane(SV.ch),star:()=>starBody(SV.ch),arts:()=>artsBody(SV.ch)}[pg];
- return `<div class="doll"><canvas id="doll"></canvas>${artBtn()}<div class="lkn"><b>${CHARS[SV.ch].n}</b><small>${LOOK[SV.ch][SV.look[SV.ch]||0]}</small><p>戰力 <b>${S.pw}</b></p></div><div class="col">${slot('weapon')}${relicSlot(SV.ch)}${slot('hat')}</div><div class="col r">${slot('robe')}${slot('boot')}</div></div>
+ return `${pg==='relic'?relicHero(SV.ch):`<div class="doll"><canvas id="doll"></canvas>${artBtn()}<div class="lkn"><b>${CHARS[SV.ch].n}</b><small>${LOOK[SV.ch][SV.look[SV.ch]||0]}</small><p>戰力 <b>${S.pw}</b></p></div><div class="col">${slot('weapon')}${relicSlot(SV.ch)}${slot('hat')}</div><div class="col r">${slot('robe')}${slot('boot')}</div></div>`}
  ${picks()}<div class="seg pgs">${tabs.map(([k,n])=>`<button data-pg="${k}" class="${pg===k?'on':''}" aria-pressed="${pg===k}">${n}${k==='eq'&&up1||k==='relic'&&canForge(SV.ch)?'<u></u>':''}</button>`).join('')}</div>${body()}`}
 let pg='eq';
 // 各部位最強的一件；武器只在同一種裡比，不會改掉出招方式

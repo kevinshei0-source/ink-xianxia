@@ -35,7 +35,7 @@ $('home').addEventListener('click',ev=>{const b=ev.target.closest('button');if(!
  if(d.g)return detail(+d.g);if(d.st){if(!OPEN.bag()){hint='角色頁'+LOCKT.bag;return show('who')}note='';ssel=null;pg='star';$('bag').scrollTop=0;return show('bag')}
  if(d.at)return artSheet(d.at);if(d.n)return seek(+d.n);if(d.rl)return refine(0,d.rl);if(d.x==='map')return mapView();
  if(d.sg){if(stMove(+d.sg))hint='';save();return show('who')}
- const sub={pg:v=>{pg=v;ssel=null},cv:v=>cv1=v,mo:v=>mo=v,si:v=>ssel=+v,fv:v=>{SV.fav=v;SV.fg=0},ns:v=>{pg='relic'}};for(const k in sub)if(d[k]!==undefined){note='';sub[k](d[k]);if(k==='ns')slotNS(d[k]);save();return show(view)}
+ const sub={pg:v=>{pg=v;ssel=null},cv:v=>cv1=v,mo:v=>mo=v,si:v=>ssel=+v,fv:v=>{SV.fav=v;SV.fg=0},ns:v=>{pg='relic'},rv:v=>relicView(v)};for(const k in sub)if(d[k]!==undefined){note='';sub[k](d[k]);if(k==='ns')slotNS(d[k]);save();return show(view)}
  lkn=0;if(d.av){SV.av=+d.av;save();return show(view)}if(d.lk){lkn=1;wearL(d.lk)}if(d.sb)buyF(...d.sb.split(':'));else fsure='';if(d.c&&!hasC(d.c)){pv=d.c;hint='';im(pv);return show('who')}
  if(b.id==='start'){if(pv)return show('fate');hint='';return begin()}if(d.f)flt=d.f;if(d.d)dex=d.d;
  if(d.c){pv='';hint='';ssel=null;useC(d.c)}
