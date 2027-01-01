@@ -157,7 +157,7 @@ function relicBox(){SV.box=SV.box.filter(hasNS);for(const k in NS)if(SV.box.leng
 // 第一次破關的獎品，回傳說明文字
 function relicWin(a,n){const o=[],k=nsAt(a,n),s=Math.min(soulOf(a,n),Math.max(0,soulRoom()));if(a===0&&n===10)o.push('專武覺醒！每位角色都得到自己的專武，到「角色」的專武頁看看。');if(s){SV.soul+=s;o.push(`得到 ${s} 個器魂，可以替專武升階。`)}if(k)o.push(`得到神劍「${NS[k].n}」，可以放進沈青霜的劍匣。`);relicBox();return o}
 const relicPrize=(a,n)=>n<=stDone(a)?'':[a===0&&n===10?'全角色專武覺醒':'',nsAt(a,n)?`神劍「${NS[nsAt(a,n)].n}」`:'',soulOf(a,n)?`器魂 ${soulOf(a,n)} 個`:''].filter(Boolean).join('、');
-function forge(){const c=SV.ch;if(!canForge(c))return;const n=relicRank(c);SV.soul-=RCST[n-1];SV.rl[c]=n+1;relicBox();note=`升到第${CN[n]}階，新規則「${RL[c].L[n][0]}」生效`;SFX.rare();relicView(c,n)}
+function forge(){const c=SV.ch;if(!canForge(c))return;const n=relicRank(c);SV.soul-=RCST[n-1];SV.rl[c]=n+1;did('up');relicBox();note=`升到第${CN[n]}階，新規則「${RL[c].L[n][0]}」生效`;SFX.rare();relicView(c,n)}
 function slotNS(k){if(!hasNS(k))return note=`「${NS[k].n}」要第一次破${AREAS[NS[k].a].n}第${CNN[NS[k].l-1]}關才會得到`;const i=SV.box.indexOf(k);if(i>=0){SV.box.splice(i,1);note=`取出「${NS[k].n}」`}else{if(!boxN())return;while(SV.box.length>=boxN())SV.box.shift();SV.box.push(k);note=`「${NS[k].n}」入匣`;SFX.rare()}}
 const relicSlot=c=>{const n=relicRank(c);return `<div class="sl rls"><button class="gt ${n?'q5':'lkd'}" data-pg="relic" aria-label="專武 ${RL[c].n}，${n?`第${CN[n-1]}階`:'未覺醒'}"><span class="in">${ico('r'+c)}</span>${n?`<s>${CN[n-1]}階</s>`:''}${canForge(c)?'<i class="upa"></i>':''}</button><strong>專武</strong><span class="nm">${RL[c].n}</span></div>`};
 // 法寶立繪：專武頁上方的大圖，點一下看整張

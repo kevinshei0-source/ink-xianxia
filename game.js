@@ -12,15 +12,15 @@ function newRun(ch,eq,M={}){
  if(M.la)eq={...eq,look:M.la};const C=CHARS[ch],[wp,wq]=eq.weapon,V={},F={},vn=M.vein||0,ar=M.area||0;for(let i=0;i<vn;i++)V[VEIN[i]]=(V[VEIN[i]]||0)+1;for(const k of M.fb||[])F[k]=1;const brk=V.brk?M.brk||0:0,want=[...new Set([...(M.fb||[]).map(fbArt),...(brk?BRK[ch][brk-1].a:[])])].filter(k=>C.arts.includes(k));
  G={ch,C,wp,wq,eq,V,F,brk,want,area:ar,A0:AREAS[ar],cm:V.twin?2:1,ward:V.ward?1:0,wardT:0,pil:new Map(),pls:[],chill:0,vk:0,t:0,x:0,y:0,face:1,dx:0,dy:0,ldx:1,ldy:0,mv:0,lv:1,xp:0,kills:0,own:{[wp]:1},T:{},hpMax:1,hp:1,inv:1.5,rev:1,charge:.5,frz:0,dash:0,
   foes:[],shots:[],eb:[],gems:[],items:[],fx:[],pools:[],haz:[],spl:[],txt:[],altars:[],arr:0,chests:[],spawnT:0,done:{},boss:null,realm:0,scn:[1,0,0,0,0],rolls:2+(V.roll||0),shake:0,pend:0,over:0,uid:1,wheel:0,slowmo:0,evoAt:0,ups:0,stop:0,pt:[],vx:0,vy:0,lx:0,ly:0,zm:0,cb:0,cbt:0,red:0,atk:0,lk:M.lk||ch,dk:0,spin:0};
- realmLoad(ar);starInit(G,M);relicInit(G,M);if(G.sn>2)G.pk=firstPick(G);else if(V.art){const a=want.length?want:C.arts,k=a[Math.random()*a.length|0];G.own[k]=1;G.gift=k}
+ G.tm=M.tm||{};realmLoad(ar);starInit(G,M);relicInit(G,M);if(G.sn>2)G.pk=firstPick(G);else if(V.art){const a=want.length?want:C.arts,k=a[Math.random()*a.length|0];G.own[k]=1;G.gift=k}
  calc();G.hp=G.hpMax;return G}
 // 詞條數值：存的是 0～1 的好壞程度，升品質時數值會跟著變大
 const afv=(q,[k,p])=>{const[a,b]=AFX[k].r;return Math.round((a+(b-a)*p)*QX[q])};
 function sumAf(eq){const o={};for(const s in eq)if(eq[s]&&eq[s][2])for(const f of eq[s][2])o[f[0]]=(o[f[0]]||0)+afv(eq[s][1],f);return o}
-function calc(){const g=G,A=g.A=sumAf(g.eq),z=k=>(A[k]||0)/100,p=k=>g.own[k]||0,cv=k=>g.V[k]||0,a=k=>g.eq[k]?ARMOR[k].v[g.eq[k][1]]:0;
- g.S={atk:(1+.1*p('atk'))*(1+.03*cv('atk'))*(1+z('atk'))*(1+.2*g.sn)*(1+LPC[g.lt]/100),cd:(1-.08*p('cd'))*(1-z('cd')),dur:1+.15*p('dur'),area:(1+.1*p('area'))*(1+z('area')),cnt:[0,1,1,2][p('count')],crit:.05+(g.ch==='qing'?st(2)?.4:.2:0)+z('crit'),cdm:(g.ch==='qing'?2.5:2)+z('cdmg'),boss:(g.ch==='li'?1.3:1)*(1+z('boss')),xp:1+z('xp'),regen:(A.regen||0)/10,
-  sp:g.C.sp*(1+.07*p('speed'))*(1+.03*cv('speed'))*(1+a('boot')/100)*(1+z('speed')),pick:52*(1+.25*p('pick'))*(1+.15*cv('pick'))*(1+z('pick')),dr:Math.max(.4,1-a('robe')/100-z('dr')),main:(1+QM[g.wq])*(g.C.fav===g.wp?1.15:1),tre:g.ch==='li'?.88+.05*g.C.arts.filter(p).length:1};
- const m=Math.round((g.C.hp+a('hat'))*(1+.12*p('hp'))*(1+.05*cv('hp'))*(1+z('hp'))*(1+.08*g.sn)*(1+LPC[g.lt]/100));if(m>g.hpMax)g.hp+=m-g.hpMax;g.hpMax=m}
+function calc(){const g=G,tm=k=>g.tm[k]||0,tx=k=>tm(k)/10|0,A=g.A=sumAf(g.eq),z=k=>(A[k]||0)/100,p=k=>g.own[k]||0,cv=k=>g.V[k]||0,a=k=>g.eq[k]?ARMOR[k].v[g.eq[k][1]]:0;
+ g.S={atk:(1+.01*tm('weapon'))*(1+.1*p('atk'))*(1+.03*cv('atk'))*(1+z('atk'))*(1+.2*g.sn)*(1+LPC[g.lt]/100),cd:(1-.08*p('cd'))*(1-z('cd')),dur:1+.15*p('dur'),area:(1+.1*p('area'))*(1+z('area')),cnt:[0,1,1,2][p('count')],crit:.05+(g.ch==='qing'?st(2)?.4:.2:0)+z('crit')+.03*tx('weapon'),cdm:(g.ch==='qing'?2.5:2)+z('cdmg'),boss:(g.ch==='li'?1.3:1)*(1+z('boss')),xp:1+z('xp'),regen:(A.regen||0)/10+.5*tx('hat'),
+  sp:(1+.003*tm('boot'))*g.C.sp*(1+.07*p('speed'))*(1+.03*cv('speed'))*(1+a('boot')/100)*(1+z('speed')),pick:52*(1+.15*tx('boot'))*(1+.25*p('pick'))*(1+.15*cv('pick'))*(1+z('pick')),dr:(1-.004*tm('robe'))*Math.max(.4,1-a('robe')/100-z('dr')),main:(1+QM[g.wq])*(g.C.fav===g.wp?1.15:1),tre:g.ch==='li'?.88+.05*g.C.arts.filter(p).length:1};
+ const m=Math.round((g.C.hp+a('hat')+3*tm('hat')+15*tx('robe'))*(1+.12*p('hp'))*(1+.05*cv('hp'))*(1+z('hp'))*(1+.08*g.sn)*(1+LPC[g.lt]/100));if(m>g.hpMax)g.hp+=m-g.hpMax;g.hpMax=m}
 
 // ---- 查詢附近妖怪 ----
 let grid=new Map();const GC=64,key=(x,y)=>(x+5e4)*1e5+(y+5e4);
