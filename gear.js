@@ -1,13 +1,16 @@
 // 裝備：背包、合成、洗練、圖鑑與圖示
 // 圖示：img/ 裡的拼圖，記錄在哪一張、第幾格
-const SPR={qing:['s4',0],mo:['s4',1],li:['s4',2],_gold:['s4',3],_stone:['s4',4],ice:['s4',5],soul:['s4',6],roll:['s4',7],_chest:['s4',8],_heal:['s3',8],split:['s2',0],phx:['s2',3],pqing:['s1',0],pmo:['s1',2],pli:['s2',5],yan:['s7',4],pyan:['s7',5],_tick:['s7',6],_shard:['s7',7]};
+const SPR={};['lotus','icicle','mirror','crane','cross','snow','splash','paper','stamp','scroll','koi','word'].forEach((k,i)=>{SPR[k]=['s9',i,4];SPR[k+'+']=['s11',i,4]});['shuttle','twister','butter','bloom','lava','bell','banner','wolf','rang','stomp','jars','drum'].forEach((k,i)=>{SPR[k]=['s10',i,4];SPR[k+'+']=['s12',i,4]});
+Object.assign(SPR,{qing:['s4',0],mo:['s4',1],li:['s4',2],_gold:['s4',3],_stone:['s4',4],ice:['s4',5],soul:['s4',6],roll:['s4',7],_chest:['s4',8],_heal:['s3',8],split:['s2',0],phx:['s2',3],pqing:['s1',0],pmo:['s1',2],pli:['s2',5],yan:['s7',4],pyan:['s7',5],_tick:['s7',6],_shard:['s7',7]});
 ['sword','blade','brush','flute','wheel','aura','thunder','fire','beam'].forEach((k,i)=>{SPR[k]=['s1',i];SPR[k+'+']=['s2',i]});
 ['frost','rain','tiger','prison','wave','vine','rock'].forEach((k,i)=>{SPR[k]=['s5',i];SPR[k+'+']=['s6',i]});
 ['breath','gourd','shade','hook'].forEach((k,i)=>{SPR[k]=['s7',i];SPR[k+'+']=['s8',i]});
 ['cd','dur','hp','atk','count','area','speed','pick'].forEach((k,i)=>SPR[k]=['s3',i]);
 const spr=(f,i,c,r)=>`<i class="ic" style="background-image:url(img/${f}.webp);background-size:${c*100}% ${r*100}%;background-position:${i%c/(c-1)*100}% ${(i/c|0)/(r-1)*100}%"></i>`;
 for(const k in FB)SPR[k]=FB[k].i;SPR.vein=['s1',5];
-const ico=(k,evo)=>{if(FB[k])return spr(...FB[k].i,4,3);const[f,i]=SPR[evo?k+'+':k];return spr(f,i,3,3)},gico=(k,q)=>spr('i-'+k,q,4,2);
+// 心法一列：效果與它能助哪兩門化形
+const psRow=(c,p)=>`<div class="it">${ico(p)}<div><strong>${PASS[p].n}</strong><small>${PASS[p].d}</small><small class="gold">可助「${c.arts.filter(a=>TREAS[a].pair===p).map(a=>TREAS[a].n).join('、')}」化形</small></div></div>`;
+const ico=(k,evo)=>{if(FB[k])return spr(...FB[k].i,4,3);const[f,i,n]=SPR[evo?k+'+':k];return spr(f,i,n||3,3)},gico=(k,q)=>spr('i-'+k,q,4,2);
 const slotOf=k=>WEAPONS[k]?'weapon':k,SLOT={weapon:'武器',hat:'冠',robe:'袍',boot:'靴'};
 const byId=i=>SV.items.find(x=>x.i===i),worn=it=>SV.on[slotOf(it.k)]===it.i,wpn=()=>byId(SV.on.weapon);
 const add=(k,q,a)=>{const it={i:SV.nid++,k,q,a:a||rollAf(q,k,[])};SV.items.push(it);return it};
@@ -60,7 +63,7 @@ function detail(id,msg=''){const it=byId(id);if(!it)return closeOv();const SL=sl
  over(`<div class="sheet"><div class="hd">${tile(it.k,it.q,{big:1})}<div><h2>${gname(it.k,it.q)}</h2><p>${mainTx(it.k,it.q)}</p>${C.fav===it.k?`<p class="jade">${C.n}的本命武器，傷害再 +15%</p>`:W?`<p class="wrn">${C.n}的本命是${WEAPONS[C.fav].n}。${on?'現在':'換上後'}會改用${W.n}的招式，沒有本命加成。</p>`:''}<p class="cmp">戰力 <b>${score(it)}</b>${on?'':(d=>`　<b class="${d>0?'upx':'dnx'}">${d>0?'▲ +'+d:d<0?'▼ '+d:'相同'}</b>`)(score(it)-score(byId(SV.on[slotOf(it.k)])))}</p></div></div>
  ${alt.length>1?`<h4>更換${SLOT[SL]}</h4><div class="grid">${alt.map(x=>tile(x.k,x.q,{id:x.i,on:worn(x),fx:hasFx(x),up:better(x),sel:x===it})).join('')}</div>`:''}
  ${it.a.length?`<div class="afs">${it.a.map(f=>afLine(f,it.q)).join('')}</div>`:'<p class="tip">合成到紫色就會出現詞條。</p>'}${msg?`<p class="ok" role="status">${msg}</p>`:''}
- ${W?`<details><summary>這把武器怎麼升級？</summary>${UP[it.k].map((u,i)=>`<p>${i+1} 星　${u}</p>`).join('')}<p>化形「${W.evo}」　${W.ed}。需要五星，再加上「${PASS[W.pair].n}」。</p></details>`:''}
+ ${W?`<details><summary>這把武器怎麼升級？</summary>${UP[it.k].map((u,i)=>`<p>${i+1} 星　${u}</p>`).join('')}<p>化形「${W.evo}」　${W.ed}。需要五星，再把任一門心法練到三星。</p></details>`:''}
  ${it.q<6?`<p class="tip">${m?`合成會用掉：${m.map(x=>QN[x.q]+IC[x.k].n+(hasFx(x)?'（有神通）':'')).join('、')}`:`升成${QW[it.q+1]}色還需要 ${need2(it.q)} 件同品質的${SLOT[slotOf(it.k)]}`}</p>`:''}
  <div class="two">${on?'<button class="go" disabled>已裝備</button>':'<button class="go" data-a="on">裝備</button>'}${it.q>2?`<button class="go" data-a="re">洗練</button>`:''}${it.q<6?`<button class="go alt" data-a="up" ${m?'':'disabled'}>合成升${QW[it.q+1]}</button>`:''}<button class="go alt" data-a="br" ${on||last?'disabled':''}>${last&&!on?'最後一把':`分解得 ${STONE[it.q]} 石`}</button></div><button class="go alt" data-a="x">關閉</button></div>`);
  $('ov').onclick=e=>{const b=e.target.closest('button'),a=b&&b.dataset.a;if(e.target===$('ov'))return closeOv();if(b&&b.dataset.g&&performance.now()>=lock){SFX.ui();const y=$('ov').scrollTop;detail(+b.dataset.g);$('ov').scrollTop=y;return}if(!a||performance.now()<lock)return;
@@ -85,8 +88,8 @@ function dexPane(){const seg=`<div class="seg">${[['gear','裝備'],['look','造
  if(dex==='gear')h=`${SV.gift2?'':`<div class="gift"><p>試玩專用：直接打開寒潭、打通全部靈脈、拿到 ${Object.keys(FB).length} 件法器。</p><button class="go" data-x="gift2">全部打開</button></div>`}${SV.gift?'':`<div class="gift"><p>試玩專用：直接領一套彩色裝備與 300 洗練石，先看最高級長什麼樣。</p><button class="go" data-x="gift">領取</button></div>`}<p>由低到高：白、綠、藍、紫、紅、金、彩。紫色起有詞條，依序 1、2、3、4 條。</p>${Object.keys(IC).map(k=>`<h3>${IC[k].n}</h3><div class="row7">${QN.map((_,q)=>tile(k,q)).join('')}</div>`).join('')}`;
  if(dex==='look')h=`<p>每套造型有自己的招式顏色與飄落物。點圖就能換上，沒有的到「仙緣」求取。</p>${note?`<p class="ok" role="status">${note}</p>`:''}${Object.keys(CHARS).map(k=>`<h3>${CHARS[k].n}</h3>${lookRow(k)}`).join('')}`;
  if(dex==='fx')h=`<p>神通是最好的詞條，只出現在紫色以上的武器，會改變攻擊特效。彩色武器至少有一條，每把最多兩條。</p>${Object.keys(AFX).filter(k=>AFX[k].fx).map(k=>`<div class="it">${ico({bolt:'thunder'}[k]||k)}<div><strong>${AFX[k].n}</strong><small>${AFX[k].d(rng(k,3))}</small><small>彩色武器：${rng(k,6)}%</small></div></div>`).join('')}`;
- if(dex==='art'){const one=(k,f)=>`<div class="it art"><div class="pr">${ico(k)}<span>→</span>${ico(k,1)}</div><div><strong>${f.n}</strong><small>${f.d}</small><small class="gold">化形「${f.evo}」：${f.ed}。需要五星＋${PASS[f.pair].n}</small><details><summary>每一星的變化</summary>${UP[k].map((u,i)=>`<p>${i+1} 星　${u}</p>`).join('')}</details></div></div>`;
-  h=`<h3>武器招式</h3>${Object.entries(WEAPONS).map(a=>one(...a)).join('')}${Object.values(CHARS).map(c=>`<h3>${c.n}　專屬法術</h3><p>${c.way}。</p>${c.arts.map(k=>one(k,TREAS[k])).join('')}`).join('')}<h3>心法</h3>${Object.entries(PASS).map(([k,f])=>`<div class="it">${ico(k)}<div><strong>${f.n}</strong><small>${f.d}</small></div></div>`).join('')}<h3>絕招</h3>${Object.entries(CHARS).map(([k,c])=>`<div class="it">${ico(k)}<div><strong>${c.a}</strong>（${c.n}）<small>${c.ad}</small></div></div>`).join('')}`}
+ if(dex==='art'){const one=(k,f)=>`<div class="it art"><div class="pr">${ico(k)}<span>→</span>${ico(k,1)}</div><div><strong>${f.n}</strong><small>${f.d}</small><small class="gold">化形「${f.evo}」：${f.ed}。需要五星＋${WEAPONS[k]?'任一門心法三星':PASS[f.pair].n}</small><details><summary>每一星的變化</summary>${UP[k].map((u,i)=>`<p>${i+1} 星　${u}</p>`).join('')}</details></div></div>`;
+  h=`<h3>武器招式</h3>${Object.entries(WEAPONS).map(a=>one(...a)).join('')}${Object.values(CHARS).map(c=>`<h3>${c.n}　專屬法術</h3><p>${c.way}。</p>${c.arts.map(k=>one(k,TREAS[k])).join('')}`).join('')}<h3>心法</h3><p>每位角色有五種，每種能讓兩門法術化形。</p>${Object.values(CHARS).map(c=>`<h3>${c.n}　心法</h3>${c.ps.map(p=>psRow(c,p)).join('')}`).join('')}<h3>絕招</h3>${Object.entries(CHARS).map(([k,c])=>`<div class="it">${ico(k)}<div><strong>${c.a}</strong>（${c.n}）<small>${c.ad}</small></div></div>`).join('')}`}
  return `<h2>圖鑑</h2>${seg}${h}`}
 function gift(){if(SV.gift)return;SV.gift=1;SV.stone+=300;for(const k in IC){const it=add(k,6);if(!WEAPONS[k]||k===CHARS[SV.ch].fav)SV.on[slotOf(k)]=it.i}SV.wps[SV.ch]=SV.on.weapon;note='已領取並裝備：七件彩色裝備、300 洗練石'}
 
@@ -102,7 +105,7 @@ const fbTile=id=>`<div><span class="fbi">${ico(id)}</span><small>${FB[id].n}</sm
 function fbPane(){const c=SV.ch,C=CHARS[c],on=(SV.fbOn[c]||[]).slice(0,fbMax()),row=id=>{const has=SV.fb.includes(id),w=on.includes(id);return has?`<div class="it ${w?'on':''}">${ico(id)}<div><strong>${FB[id].n}</strong><small>${FB[id].d}</small></div><button data-w="${id}" aria-pressed="${w}">${w?'卸下':'佩戴'}</button></div>`:`<div class="it no">${ico(id)}<div><strong>${FB[id].n}</strong><small>${FB[id].d}</small></div><em>未得</em></div>`};
  return `<h2>法器</h2><p>每件會改變一門法術的打法，同一門只能佩戴一件。佩戴後，那門法術開局很快就會出現。</p>${picks()}
  <div class="fbs">${[0,1,2].map(i=>on[i]?`<button data-w="${on[i]}" aria-label="卸下${FB[on[i]].n}">${ico(on[i])}<b>${FB[on[i]].n}</b><small>${TREAS[fbArt(on[i])].n}</small></button>`:`<div class="${i<fbMax()?'':'lk'}"><i></i><b>${i<fbMax()?'空位':'未開'}</b><small>${i<fbMax()?'可再佩戴':'靈脈第二十穴'}</small></div>`).join('')}</div>${note?`<p class="ok" role="status">${note}</p>`:''}
- ${C.arts.map(a=>`<h3>${TREAS[a].n}</h3>${row(a+'A')}${row(a+'B')}`).join('')}<p class="tip">已收集 ${SV.fb.length}／${Object.keys(FB).length}。通關必得一件；撐過兩分半落敗，也有機會得到。山河圖上的寶箱和「仙緣」同樣會開出法器。</p>`}
+ ${C.arts.filter(a=>FB[a+'A']).map(a=>`<h3>${TREAS[a].n}</h3>${row(a+'A')}${row(a+'B')}`).join('')}<p class="tip">已收集 ${SV.fb.length}／${Object.keys(FB).length}。通關必得一件；撐過兩分半落敗，也有機會得到。山河圖上的寶箱和「仙緣」同樣會開出法器。</p>`}
 // 靈脈圖：四格一列蛇行而上，每列盡頭是大穴
 function veinPane(){const n=SV.vein,k=VEIN[n],cost=VCOST(n),big=VB[k],lock=n===7&&!SV.clr[0],P=VEIN.map((k,i)=>{const r=i>>2,c=r%2?3-i%4:i%4;return[c*82+42,r*76+42]}),line=(m)=>P.slice(0,m).map(p=>p.join(',')).join(' ');
  const cnt={};for(let i=0;i<n;i++)if(VS[VEIN[i]])cnt[VEIN[i]]=(cnt[VEIN[i]]||0)+1;
