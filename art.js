@@ -11,12 +11,12 @@ function stroke(c,pts,w,col,dry=0){
   if(!(dry&&t>.55&&i%2)){c.lineWidth=Math.max(.25,w*Math.sin(Math.PI*(.12+.88*t))*(1-.25*t));c.beginPath();c.moveTo(px,py);c.lineTo(x,y);c.stroke()}px=x;py=y}
 }
 // 拼圖：k 是檔名，i 是第幾格
-const ready=m=>!!m&&m.complete===true&&m.naturalWidth>0,SH={},COL={fx0:3,fx1:3,fx2:3,fx3:3,fxc:3,ax0:3,ax1:3,ax2:3,ax3:3,ay0:3,ay1:3,ay2:3,ay3:3,foes:3,boss:3,scn:3,foes2:3,scn2:3,ice:3,mot:3,bz:3,cz:3};
+const ready=m=>!!m&&m.complete===true&&m.naturalWidth>0,SH={},COL={fx0:3,fx1:3,fx2:3,fx3:3,fxc:3,ax0:3,ax1:3,ax2:3,ax3:3,ay0:3,ay1:3,ay2:3,ay3:3,foes:3,boss:3,scn:3,foes2:3,scn2:3,ice:3,mot:3,mot2:3,spi:2,bz:3,cz:3};
 const load=n=>{const m=new Image();m.src='img/'+n+'.webp';return m};for(const k in COL)SH[k]=load(k);for(const f of['bz','cz'])for(let T=0;T<4;T++){SH[f+T]=SH[f];COL[f+T]=3}const PAPIMG=load('paper');
 // VA：大範圍特效的濃淡，場上越多就越淡（見 game.js 的 veil）
 let VA=1,WD=0;function dr(c,k,i,x,y,w,h=w){if(VA<1){const a=c.globalAlpha,v=VA;VA=1;WD=1;c.globalAlpha=a*v;dr(c,k,i,x,y,w,h);WD=0;c.globalAlpha=a;VA=v;return}const m=SH[k];if(!ready(m))return;if(CP&&TS[k]!==undefined){c.drawImage(tint(k,i),x,y,w,h);return}const n=COL[k],s=m.naturalWidth/n;if(k==='fxc'&&i===7){c.drawImage(TN.smk||(TN.smk=mk(s,s,q=>{const p=()=>q.drawImage(m,i%n*s,(i/n|0)*s,s,s,0,0,s,s);p();q.globalCompositeOperation='saturation';q.fillStyle='#777';q.fillRect(0,0,s,s);q.globalCompositeOperation='destination-in';p()})),x,y,w,h);return}c.drawImage(m,i%n*s,(i/n|0)*s,s,s,x,y,w,h)}
-// 每位角色三套造型：空字串是入門就有的，1、2 從仙緣得到
-const IMG={},ANC={qing:.66,mo:.66,li:.71,qing1:.68,qing2:.69,mo1:.61,mo2:.66,li1:.66,li2:.78,yan:.68,yan1:.72,yan2:.76},HF={},HN=10;
+// 每位角色五套造型：空字串是入門就有的，1～4 從仙緣得到
+const IMG={},ANC={qing:.66,mo:.66,li:.71,qing1:.68,qing2:.69,mo1:.61,mo2:.66,li1:.66,li2:.78,yan:.68,yan1:.72,yan2:.76,qing3:.74,qing4:.82,mo3:.74,mo4:.74,li3:.66,li4:.75,yan3:.73,yan4:.75},HF={},HN=10;
 const im=k=>IMG[k]||(IMG[k]=load(k));for(const k of['','-run'])im('qing'+k);
 function heroFrame(id,n,dark){const m=im(id+'-run'),k=id+n+(dark?'d':'');if(!ready(m))return null;return HF[k]||(HF[k]=(()=>{const h=250,s=h/m.naturalHeight,w=m.naturalWidth*s|0;let f=mk(w+24,h+30,c=>{c.imageSmoothingQuality='high';for(let x=0;x<w;x+=3){const q=Math.max(0,.62-x/w)/.62,dy=Math.sin(x*.05+n/HN*TAU)*12*q**1.2;c.drawImage(m,x/s,0,3.6/s,m.naturalHeight,x+12,15+dy,3.6,h)}
  if(dark){c.globalCompositeOperation='source-atop';c.fillStyle='rgba(10,10,14,.84)';c.fillRect(0,0,w+24,h+30)}});if(dark){const b=f;f=mk(w+24,h+30,c=>{c.shadowColor='#e0301f';c.shadowBlur=12;c.drawImage(b,0,0);c.drawImage(b,0,0)})}f.ax=12+w*ANC[id];f.ay=h+13;return f})())}
@@ -79,10 +79,11 @@ const HUE={gold:['#d3b05a','#a3781f','#4f3708'],flag:['#cf7a5e','#a33a26','#4e17
  qing:['#7895a3','#3b6c86','#1c3d52'],qing1:['#7c8a94','#3f4f5d','#1b2631'],qing2:['#7f9db8','#2c5885','#12304f'],
  mo:['#7ba08c','#3f7560','#1d4236'],mo1:['#a58a68','#7a4f26','#2b2420'],mo2:['#77787a','#34363a','#121316'],
  li:['#d79a6c','#bf5f2a','#6a2a14'],li1:['#e3a08a','#cc6549','#7a3022'],li2:['#cf8f52','#a04a22','#56190f'],
- yan:['#b89a68','#86602c','#38281a'],yan1:['#98a5ad','#53636e','#222b32'],yan2:['#7c90b4','#30487c','#141f42'],fire:['#dc9160','#b4441e','#5a1a0c'],wine:['#cfa25a','#9a6820','#4a2e0e'],iron:['#87939b','#46535d','#1d252b']};
+ yan:['#b89a68','#86602c','#38281a'],yan1:['#98a5ad','#53636e','#222b32'],yan2:['#7c90b4','#30487c','#141f42'],qing3:['#c98a80','#9c3a30','#4a1712'],qing4:['#6fa39f','#1f6468','#0c3338'],mo3:['#c2a06a','#8a5f24','#3c2812'],mo4:['#6f9fa0','#2a6a7c','#12363f'],
+ li3:['#e0936a','#b8402a','#5e170f'],li4:['#8fb3a6','#3a7f78','#173f3c'],yan3:['#c9a572','#8a5a26','#382211'],yan4:['#b56a58','#8a2c20','#2a0f0c'],fire:['#dc9160','#b4441e','#5a1a0c'],wine:['#cfa25a','#9a6820','#4a2e0e'],iron:['#87939b','#46535d','#1d252b']};
 const KIND={nova:'ice',rime:'ice',ice:'ice',bolt:'thunder',arcs:'thunder',volt:'thunder',tide:'water',grow:'wood',thorn:'wood',tree:'wood',rock:'earth',cone:'fire',drake:'fire',gourd:'wine',toss:'wine',wine:'wine',hook:'iron',net:'iron'},LKS=['qing','qing1','qing2','mo','mo1','mo2','li','li1','li2','yan','yan1','yan2'];
 // CP 是正在畫的配色；0 表示照原圖
-let CP=0;const TS={fx0:0,fx1:1,fx2:2,fx3:3,ax0:0,ax1:1,ax2:2,ax3:3,ay0:0,ay1:1,ay2:2,ay3:3,bz0:0,bz1:1,bz2:2,bz3:3,cz0:0,cz1:1,cz2:2,cz3:3},TN={},hue=()=>HUE[CP]||HUE[G&&G.lk]||HUE.qing,setCP=k=>CP=KIND[k]||'self';
+let CP=0;const M2=k=>{const n=+k.at(-1);return n>2?['qing','mo','li','yan'].indexOf(k.replace(/\d/,''))*2+n-3:-1};const TS={fx0:0,fx1:1,fx2:2,fx3:3,ax0:0,ax1:1,ax2:2,ax3:3,ay0:0,ay1:1,ay2:2,ay3:3,bz0:0,bz1:1,bz2:2,bz3:3,cz0:0,cz1:1,cz2:2,cz3:3},TN={},hue=()=>HUE[CP]||HUE[G&&G.lk]||HUE.qing,setCP=k=>CP=KIND[k]||'self';
 // 冷色直接漸變到金色會變成髒髒的橄欖綠，所以分開：鋪底的大範圍（WD）用本色水墨，劍、鶴、魚、花這類主體用純淨的鎏金
 const cool=x=>parseInt(x.slice(1,3),16)<Math.max(parseInt(x.slice(3,5),16),parseInt(x.slice(5,7),16))+6;
 const ramp=T=>{const h=hue();if(T>1&&cool(h[1]))return WD?[mixC(h[1],h[2],T>2?.35:.15),'#f8f1dc']:T>2?[mixC('#8a5f16',h[2],.1),'#fdebb4']:[mixC('#80602a',h[2],.15),'#f5e5b8'];return T>2?[mixC(h[1],h[2],.22),'#ffe7a6']:T>1?[mixC(h[1],h[2],.45),'#f3dfae']:T?[h[2],mixC(h[0],'#ffffff',.45)]:[h[1],'#f2f4ee']};

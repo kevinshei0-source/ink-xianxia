@@ -23,10 +23,13 @@ const AFX={
  speed:{n:'輕靈',a:1,r:[2,4],d:v=>`移動速度 +${v}%`},
  pick:{n:'聚氣',a:1,r:[12,22],d:v=>`吸取範圍 +${v}%`},
  regen:{n:'回春',a:1,r:[4,8],d:v=>`每 10 秒回復 ${v} 點氣血`},
+ heart:{n:'護心',a:1,r:[14,24],d:v=>`受到致命傷時，${v}% 機率留住一口氣，每 45 秒一次`},
  xp:{n:'悟性',a:1,r:[4,8],d:v=>`獲得靈氣 +${v}%`}
 };
 // 洗練出神通的機率（每條）；每把武器最多兩條神通，鴻蒙武器保底一條
 const FXP=[0,0,0,.16,.2,.26,.34];
+// 造型等級給的傷害與氣血加成（%）：素衣、雅品、珍品、絕品
+const LPC=[0,4,8,12];
 const REALM=['煉氣','築基','金丹','元嬰','化神'];
 const CHARS={
  qing:{n:'沈青霜',r:'劍修',fav:'sword',ps:['cd','dur','atk','area','speed'],arts:['wheel','beam','frost','rain','lotus','icicle','mirror','crane','cross','snow'],way:'貼身快斬，靠暴擊與冰封收割',hp:112,sp:138,cd:18,g:'御',
@@ -34,7 +37,7 @@ const CHARS={
  mo:{n:'墨書白',r:'符師',fav:'brush',ps:['count','hp','speed','dur','area'],arts:['thunder','aura','tiger','prison','splash','paper','stamp','scroll','koi','word'],way:'困住妖怪，再讓畫中獸與天雷去打',hp:135,sp:128,cd:26,g:'定',
   p:'妙筆生符',pd:'每斬 20 隻妖引爆一張靈符；被困住的妖怪受傷 +30%。',a:'定身咒',ad:'定住畫面內妖怪 3 秒，期間受到的傷害 +30%。'},
  li:{n:'赤璃',r:'五行修士',fav:'flute',ps:['area','speed','hp','atk','cd'],arts:['fire','wave','vine','rock','shuttle','twister','butter','bloom','lava','bell'],way:'火水木土輪番鋪滿全場，學越多越強',hp:90,sp:134,cd:24,g:'輪',
-  p:'五行靈體',pd:'每學會一門五行法術，所有法術傷害再 +5%，但氣血較低。',a:'五行輪轉',ad:'震開並重創四周妖怪，同時吸回全場靈氣。'},
+  p:'五行靈體',pd:'每學會一門五行法術，所有法術傷害再 +5%；對妖王傷害 +30%，但氣血較低。',a:'五行輪轉',ad:'震開並重創四周妖怪，同時吸回全場靈氣。'},
  yan:{n:'燕歸塵',r:'刀修',fav:'blade',ps:['area','dur','count','speed','atk'],arts:['breath','gourd','shade','hook','banner','wolf','rang','stomp','jars','drum'],way:'把妖怪拉到身邊，越打越醉，越醉越強',hp:138,sp:134,cd:21,g:'舞',
   p:'醉意',pd:'在身邊斬妖會累積醉意，傷害最多 +40%，受傷最多 -30%。',a:'醉舞狂沙',ad:'旋身亂舞三秒，把妖怪捲進刀圈，期間無敵並可移動。'}
 };
