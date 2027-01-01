@@ -10,7 +10,7 @@ const spr=(f,i,c,r)=>`<i class="ic" style="background-image:url(img/${f}.webp);b
 for(const k in FB)SPR[k]=FB[k].i;SPR.vein=['s1',5];
 // 心法一列：效果與它能助哪兩門化形
 const psRow=(c,p)=>`<div class="it">${ico(p)}<div><strong>${PASS[p].n}</strong><small>${PASS[p].d}</small><small class="gold">可助「${c.arts.filter(a=>TREAS[a].pair===p).map(a=>TREAS[a].n).join('、')}」化形</small></div></div>`;
-const ico=(k,evo)=>{if(FB[k])return spr(...FB[k].i,4,3);const[f,i,n]=SPR[evo?k+'+':k];return spr(f,i,n||3,3)},gico=(k,q)=>spr('i-'+k,q,4,2);
+const ico=(k,evo)=>{if(k==='_star')return `<i class="ic" style="background:url(img/${"star-i"}.webp) center/cover"></i>`;if(FB[k])return spr(...FB[k].i,4,3);const[f,i,n]=SPR[evo?k+'+':k];return spr(f,i,n||3,3)},gico=(k,q)=>spr('i-'+k,q,4,2);
 const slotOf=k=>WEAPONS[k]?'weapon':k,SLOT={weapon:'武器',hat:'冠',robe:'袍',boot:'靴'};
 const byId=i=>SV.items.find(x=>x.i===i),worn=it=>SV.on[slotOf(it.k)]===it.i,wpn=()=>byId(SV.on.weapon);
 const add=(k,q,a)=>{const it={i:SV.nid++,k,q,a:a||rollAf(q,k,[])};SV.items.push(it);return it};
@@ -94,7 +94,7 @@ function dexPane(){const seg=`<div class="seg">${[['gear','裝備'],['look','造
 function gift(){if(SV.gift)return;SV.gift=1;SV.stone+=300;for(const k in IC){const it=add(k,6);if(!WEAPONS[k]||k===CHARS[SV.ch].fav)SV.on[slotOf(k)]=it.i}SV.wps[SV.ch]=SV.on.weapon;note='已領取並裝備：七件彩色裝備、300 洗練石'}
 
 // ---- 局外養成：靈脈、突破、法器、寶箱 ----
-const META=()=>{const c=SV.ch;return{vein:SV.vein,brk:SV.brk[c]||1,fb:(SV.fbOn[c]||[]).slice(0,fbMax()),area:SV.area,lk:lkOf(c)}};
+const META=()=>{const c=SV.ch;return{vein:SV.vein,brk:SV.brk[c]||1,fb:(SV.fbOn[c]||[]).slice(0,fbMax()),area:SV.area,lk:lkOf(c),star:starN(c),trib:tribOf(SV.area)}};
 const fbMax=()=>SV.vein>=20?3:2,fbOwner=id=>Object.keys(CHARS).find(c=>CHARS[c].arts.includes(fbArt(id)));
 const OPEN={bag:()=>SV.runs>0||SV.gift||SV.gift2,fab:()=>SV.fb.length>0,cave:()=>SV.runs>1||SV.vein>0||SV.gift2},LOCKT={bag:'打完第一局就會開啟',fab:'取得第一件法器就會開啟',cave:'打完第二局就會開啟'};
 // 佩戴：同一門法術只能一件，欄位滿了換掉最早的
@@ -120,10 +120,10 @@ const BAND=[[70,100],[50,71],[33,51],[16,34],[0,17]],areaOpen=i=>i===0||(i===1&&
 const canClaim=()=>[0,1].some(i=>chSt(i).includes(1));
 function mapView(sel=SV.area,msg=''){if(!areaOpen(sel))sel=0;const A=AREAS[sel],ch=chSt(sel);
  over(`<div class="mapw"><div class="map" style="background-image:url(img/${'map'}.webp)">${AREAS.map((a,i)=>{const[t,b]=BAND[i],o=areaOpen(i);return `${o?'':`<i class="fog" style="top:${t}%;height:${b-t}%"></i>`}<button data-m="${i}" class="${i===sel?'on':''} ${o?'':'lk'}" style="top:${(t+b)/2}%" ${o?'':'aria-disabled="true"'}><b>${a.n}</b>${o?SV.clr[i]?'<small>已破</small>':'':`<small>${i===1?'先破青竹山':'墨跡未乾'}</small>`}${o&&chSt(i).includes(1)?'<u></u>':''}</button>`}).join('')}</div></div>
- <div class="sheet mp"><h2>${A.n}</h2><p>${A.d}</p><p class="jade">${A.rule}</p><div class="chs">${CH3.map(([n,d],i)=>`<button data-h="${i}" class="s${ch[i]}" ${ch[i]===1?'':'disabled'}>${ico('_chest')}<b>${ch[i]===1?'點我開啟':n}</b><small>${ch[i]===2?'已開啟':d}</small></button>`).join('')}</div>${msg?`<p class="ok" role="status">${msg}</p>`:''}<div class="two"><button class="go alt" data-a="x">返回</button><button class="go" data-a="go">入劫</button></div></div>`);
+ <div class="sheet mp"><h2>${A.n}</h2><p>${A.d}</p><p class="jade">${A.rule}</p><div class="chs">${CH3.map(([n,d],i)=>`<button data-h="${i}" class="s${ch[i]}" ${ch[i]===1?'':'disabled'}>${ico('_chest')}<b>${ch[i]===1?'點我開啟':n}</b><small>${ch[i]===2?'已開啟':d}</small></button>`).join('')}</div>${msg?`<p class="ok" role="status">${msg}</p>`:''}${tribRow(sel)}<div class="two"><button class="go alt" data-a="x">返回</button><button class="go" data-a="go">入劫</button></div></div>`);
  $('ov').onclick=e=>{const b=e.target.closest('button');if(!b||performance.now()<lock)return;const d=b.dataset;SFX.ui();
   if(d.m!==undefined){const i=+d.m;if(!areaOpen(i))return mapView(sel,i===1?'斬殺青竹山的心魔後，寒潭就會開啟。':'這一境還在繪製中。');SV.area=i;save();return mapView(i)}
-  if(d.h!==undefined)return openCh(sel,+d.h);if(d.a==='x')return closeOv();if(d.a==='go'){SV.area=sel;save();$('ov').onclick=null;begin()}}}
+  if(d.tb!==undefined){SV.tl[sel]=+d.tb;save();return mapView(sel)}if(d.h!==undefined)return openCh(sel,+d.h);if(d.a==='x')return closeOv();if(d.a==='go'){SV.area=sel;save();$('ov').onclick=null;begin()}}}
 function openCh(a,i){if(chSt(a)[i]!==1)return;SV.chest[a][i]=2;const f=gainFb(),h=[];let st=i===1?60:0;if(f)h.push(fbTile(f));else st+=60;if(i===0){SV.gold+=120;h.push(gdTile(120))}else h.push(itTile(add(Object.keys(IC)[Math.random()*Object.keys(IC).length|0],i===1?3:4)));if(st){SV.stone+=st;h.push(stTile(st))}const tk=[2,3,5][i];SV.tick+=tk;h.push(tickTile(tk));save();SFX.rare();
  over(`<h2>${ico('_chest')}${CH3[i][0]}</h2><div class="loot">${h.join('')}</div>${f?`<p>${FB[f].n}（${CHARS[fbOwner(f)].n}）：${FB[f].d}</p>`:''}<button class="go" data-k>收下</button>`);$('ov').onclick=e=>{if(performance.now()>=lock&&e.target.closest('[data-k]'))mapView(a)}}
 function gift2(){if(SV.gift2)return;SV.gift2=1;SV.vein=20;SV.clr[0]=1;SV.fb=Object.keys(FB);joinUp();for(const c in CHARS)SV.fbOn[c]=CHARS[c].arts.slice(0,3).map(a=>a+'A');note=`寒潭、靈脈與 ${SV.fb.length} 件法器都打開了`}

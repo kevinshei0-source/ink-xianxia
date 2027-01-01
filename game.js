@@ -12,7 +12,7 @@ function newRun(ch,eq,M={}){
  const C=CHARS[ch],[wp,wq]=eq.weapon,V={},F={},vn=M.vein||0,ar=M.area||0;for(let i=0;i<vn;i++)V[VEIN[i]]=(V[VEIN[i]]||0)+1;for(const k of M.fb||[])F[k]=1;const brk=V.brk?M.brk||0:0,want=[...new Set([...(M.fb||[]).map(fbArt),...(brk?BRK[ch][brk-1].a:[])])].filter(k=>C.arts.includes(k));
  G={ch,C,wp,wq,eq,V,F,brk,want,area:ar,A0:AREAS[ar],cm:V.twin?2:1,ward:V.ward?1:0,wardT:0,pil:new Map(),pls:[],chill:0,vk:0,t:0,x:0,y:0,face:1,dx:0,dy:0,ldx:1,ldy:0,mv:0,lv:1,xp:0,kills:0,own:{[wp]:1},T:{},hpMax:1,hp:1,inv:1.5,rev:1,charge:.5,frz:0,dash:0,
   foes:[],shots:[],eb:[],gems:[],items:[],fx:[],pools:[],haz:[],spl:[],txt:[],altars:[],arr:0,chests:[],spawnT:0,done:{},boss:null,realm:0,scn:[1,0,0,0,0],rolls:2+(V.roll||0),shake:0,pend:0,over:0,uid:1,wheel:0,slowmo:0,evoAt:0,ups:0,stop:0,pt:[],vx:0,vy:0,lx:0,ly:0,zm:0,cb:0,cbt:0,red:0,atk:0,lk:M.lk||ch,dk:0,spin:0};
- if(V.art){const a=want.length?want:C.arts,k=a[Math.random()*a.length|0];G.own[k]=1;G.gift=k}
+ starInit(G,M);if(G.sn>2)G.pk=firstPick(G);else if(V.art){const a=want.length?want:C.arts,k=a[Math.random()*a.length|0];G.own[k]=1;G.gift=k}
  calc();G.hp=G.hpMax;return G}
 // 詞條數值：存的是 0～1 的好壞程度，升品質時數值會跟著變大
 const afv=(q,[k,p])=>{const[a,b]=AFX[k].r;return Math.round((a+(b-a)*p)*QX[q])};
@@ -34,7 +34,7 @@ const pickSeen=()=>{const a=G.foes.filter(e=>!e.dead&&!e.sub&&seen(e));return a[
 function hit(e,d,o={}){if(e.dead||e.sub)return;if(e.sh)d*=.25;const g=G,S=g.S;d*=S.atk*(o.main?S.main:o.raw?1:S.tre);if(g.frz>0||(e.ho>0&&g.ch==='mo'))d*=1.3;const cr=Math.random()<S.crit;if(cr){d*=S.cdm;if(g.brk===2&&g.ch==='qing')shatter(e)}if(e.boss){d*=S.boss;if(g.ch==='yan'&&D2(e.x,e.y,g.x,g.y)<170**2)sip(.008)}if(g.dk)d*=1+.4*g.dk;d*=rnd(.9,1.1);e.hp-=d;e.fl=.12;
  if(o.kb&&!e.boss){const a=o.a??Math.atan2(e.y-g.y,e.x-g.x),k=o.kb*10/(e.r>18?3:1);e.kx+=Math.cos(a)*k;e.ky+=Math.sin(a)*k}
  impact(e,o,cr);if(o.slow)e.sl=Math.max(e.sl||0,o.slow);
- numb(e,d,cr);if(o.main)proc(e);if(e.hp<=0&&!e.dead){kill(e);if(o.main&&luck('soul',.22)){const q=G.lv;boom(e.x,e.y,74*S.area,34+q*3,{i:5});G.fx.push({k:'wisp',x:e.x,y:e.y,t:.6,T:.6})}}}
+ numb(e,d,cr);if(o.main)proc(e);if(e.hp<=0&&!e.dead){g.kc=cr;kill(e);g.kc=0;if(o.main&&luck('soul',.22)){const q=G.lv;boom(e.x,e.y,74*S.area,34+q*3,{i:5});G.fx.push({k:'wisp',x:e.x,y:e.y,t:.6,T:.6})}}}
 // 傷害數字：附近剛跳出的數字直接累加，不再疊成一團；高等級時少跳一點
 function numb(e,d,cr){const g=G,x=e.x,y=e.y-e.r;for(const s of g.txt)if(s.t>s.T*.45&&Math.abs(s.x-x)<(e.boss?90:44)&&Math.abs(s.y-y)<(e.boss?70:24)){s.v+=Math.round(d);if(cr&&!s.cr){s.cr=1}return}if(g.txt.length<(g.lv>15?12:20)&&(cr||e.boss||Math.random()<.3))g.txt.push({x:x+rnd(-6,6),y,v:Math.round(d),t:cr?.8:.6,T:cr?.8:.6,cr})}
 // 打擊感：火花、停頓、震動、墨點。只影響畫面與聲音，不影響數值
@@ -62,12 +62,12 @@ function chase(o){const k={qing:'sw',mo:'charm',li:'bird',yan:'moon'}[G.ch];shoo
 const big0=e=>e.k==='elite'||e.boss;
 // 造型專屬的飄落物：楓葉、鶴羽、桂月、竹葉、燈籠、龍墨、榴花、金魚、鳳羽
 function petal(x,y,n=1,r=0){const g=G;if(window.BOT)return;for(let i=0;i<n&&(g.pc||0)<26;i++){const a=rnd(TAU);g.pc=(g.pc||0)+1;g.fx.push({k:'petal',x:x+Math.cos(a)*r,y:y+Math.sin(a)*r*.7,vx:Math.cos(a)*(n>1?rnd(40,120):rnd(14,40)),vy:Math.sin(a)*(n>1?rnd(20,70):12),a:rnd(TAU),w:rnd(-1.6,1.6),z:rnd(24,36),t:1.3,T:1.3,end:()=>g.pc--})}}
-function kill(e,quiet){const g=G;if(e.dead)return;e.dead=1;if(quiet)return;g.kills++;if(e.br>0&&!(g.brT>g.time)){g.brT=g.time+.1;later(.05,()=>burst(e.x,e.y,66*g.S.area,22+g.lv*1.6))}if(e.vn>0)vined(e);if(g.ch==='yan'&&D2(e.x,e.y,g.x,g.y)<160**2)sip(.05);combo();if(big0(e)||Math.random()<.16)petal(e.x,e.y-10,big0(e)?7:1);splat(e.x,e.y,e.r/13);gem(e.x,e.y,e.xp);SFX.kill();const big=e.k==='elite'||e.boss;
+function kill(e,quiet){const g=G;if(e.dead)return;e.dead=1;if(quiet)return;g.kills++;starKill(e);if(e.br>0&&!(g.brT>g.time)){g.brT=g.time+.1;later(.05,()=>burst(e.x,e.y,66*g.S.area,22+g.lv*1.6))}if(e.vn>0)vined(e);if(g.ch==='yan'&&D2(e.x,e.y,g.x,g.y)<160**2)sip(.05);combo();if(big0(e)||Math.random()<.16)petal(e.x,e.y-10,big0(e)?7:1);splat(e.x,e.y,e.r/13);gem(e.x,e.y,e.xp);SFX.kill();const big=e.k==='elite'||e.boss;
  if(!e.boss&&g.fx.length<110)g.fx.push({k:'die',i:FI[e.k],s:FZ[e.k],x:e.x,y:e.y+e.r+4,f:g.x<e.x?-1:1,vx:e.kx*.5+(e.x-g.x)*.35,vy:e.ky*.4,t:.36,T:.36});
  ink(e.x,e.y,big?26:5,big?260:130);if(big){g.stop=Math.max(g.stop,.12);g.shake=Math.max(g.shake,9);g.fx.push({k:'boom',x:e.x,y:e.y,r:90,t:.5,T:.5,i:3});SFX.boom()}
  if(e.k==='lamp')g.area===1?frostpop(e):boom(e.x,e.y,58,26,{raw:1,i:4},1);
- if(e.k==='elite'||e.boss)g.chests.push({x:e.x,y:e.y});else if(Math.random()<.011)g.items.push({x:e.x,y:e.y,k:['heal','heal','mag','bomb','ice'][Math.random()*5|0]});
- if(g.ch==='mo'&&g.kills%20===0){const q=closest(1)[0];if(q)talisAt(q.x,q.y,60,34)}
+ if(e.nc);else if(e.k==='elite'||e.boss)g.chests.push({x:e.x,y:e.y});else if(Math.random()<.011)g.items.push({x:e.x,y:e.y,k:['heal','heal','mag','bomb','ice'][Math.random()*5|0]});
+ if(g.ch==='mo'&&g.kills%20===0)for(const q of closest(st(2)?3:1))talisAt(q.x,q.y,60,34);
  if(e.boss){if(!e.touch)g.clean=1;g.boss=null;g.shake=12;for(const h of g.haz)h.dead=1;g.eb.length=0;if(e.boss>1){g.won=1.6;g.slowmo=1.6}else{ban('妖王伏誅','寶箱落地，靈氣大盛');for(let i=0;i<14;i++)gem(e.x+rnd(-60,60),e.y+rnd(-60,60),3)}}}
 // 藤蔓纏死：生生不息會蔓延，長生果會結丹
 function vined(e){const g=G;if(g.F.vineB&&++g.vk%8===0)g.items.push({x:e.x,y:e.y,k:'heal'});if(g.brk===2&&g.ch==='li'&&!(g.vnT>g.time)){g.vnT=g.time+.09;later(.12,()=>{const q=closest(1,e.x,e.y,150)[0];if(q)grab(q,Math.max(1,g.own.vine||0),1)})}}
@@ -86,12 +86,13 @@ function gem(x,y,v){const g=G;if(g.gems.length>240){g.gems[Math.random()*240|0].
 function boom(x,y,r,d,o={},foe){chipIn(x,y,r,3);near(x,y,r,e=>{if(e.k!=='lamp'||!foe)hit(e,d,o)});G.fx.push({k:'boom',x,y,r,t:.42,T:.42,L:o.L,i:o.i,c:o.c});SFX.boom();if(r>60)G.shake=Math.max(G.shake,3);if(foe&&D2(x,y,G.x,G.y)<(r+8)**2)hurt(16)}
 function talisAt(x,y,r,d,o={},f){SFX.tal();G.fx.push({k:'tal',x,y,t:.3,T:.3,sx:G.x,sy:G.y-50,L:o.L,end:()=>{boom(x,y,r,d,o);f&&f()}})}
 function hurt(d){const g=G;if(g.inv>0||g.dash>0||g.won||g.over)return;if(g.V.ward&&g.ward){g.ward=0;g.wardT=20;g.inv=.8;SFX.tal();g.fx.push({k:'ring',x:g.x,y:g.y-20,r:80,t:.45,T:.45,n:3});return}
- if(g.boss)g.boss.touch=1;if(g.F.auraA&&g.own.aura){const r=(g.ar||80)*1.7;g.fx.push({k:'rune',x:g.x,y:g.y,r,t:.5,T:.5});near(g.x,g.y,r,e=>hit(e,46+g.lv*4,{kb:80}))}d*=(1+g.t/400)*g.S.dr;d*=g.A0.dm*(1-.3*g.dk);g.hp-=d;g.inv=.65;g.shake=Math.max(g.shake,8);g.red=1;g.stop=Math.max(g.stop,.055);ink(g.x,g.y-30,8,150,'#c8372d');SFX.hurt();
+ if(g.boss)g.boss.touch=1;if(g.F.auraA&&g.own.aura){const r=(g.ar||80)*1.7;g.fx.push({k:'rune',x:g.x,y:g.y,r,t:.5,T:.5});near(g.x,g.y,r,e=>hit(e,46+g.lv*4,{kb:80}))}d*=(1+g.t/400)*g.S.dr;d*=g.A0.dm*(1-.3*g.dk);g.hp-=d;g.inv=.65;g.shake=Math.max(g.shake,8);g.red=1;g.stop=Math.max(g.stop,.055);ink(g.x,g.y-30,8,150,'#c8372d');SFX.hurt();if(starHurt())return;
  if(g.hp<=0){if(g.rev>0){g.rev--;g.hp=g.hpMax/2;g.inv=2.5;ban('神魂歸位','本局僅此一次');near(g.x,g.y,190,e=>hit(e,60,{raw:1,kb:90}));g.fx.push({k:'ring',x:g.x,y:g.y,r:190,t:.6,T:.6});g.eb.length=0}else{g.hp=0;g.over=1;finish(false)}}}
 
 // ---- 出場 ----
 function edge(m=36){const a=W/2+m,b=H/2+m,p=rnd(2*(W+H));return p<W?[G.x+rnd(-a,a),G.y-b]:p<2*W?[G.x+rnd(-a,a),G.y+b]:p<2*W+H?[G.x-a,G.y+rnd(-b,b)]:[G.x+a,G.y+rnd(-b,b)]}
-function foe(k,x,y){const f=FOES[k];if(x===undefined)[x,y]=edge();const h=f.hp*(k==='ox'||k==='elite'?1:.67)*(1+G.t/60*.5+(G.t/60)**2*.23)*G.A0.m;const e={...f,k,x,y,hp:h,hm:h,id:G.uid++,ph:rnd(TAU),cd:rnd(1,3),kx:0,ky:0,b:G.time||0};G.foes.push(e);return e}
+function foe(k,x,y){const f=FOES[k];if(x===undefined)[x,y]=edge();const h=f.hp*(k==='ox'||k==='elite'?1:.67)*(1+G.t/60*.5+(G.t/60)**2*.23)*G.A0.m;const e={...f,k,x,y,hp:h,hm:h,id:G.uid++,ph:rnd(TAU),cd:rnd(1,3),kx:0,ky:0,b:G.time||0};if(G.tb>3)e.sp*=1.15;G.foes.push(e);return e}
+function elite(){foe('elite');if(G.tb)foe('elite').nc=1}
 function kindAt(t){const p=[['ghost',10],['fox',t>45?4:0],['crow',t>165?1.7:0],['ox',t>195?2.2:0],['lamp',t>130?1.4:0]];let s=p.reduce((a,b)=>a+b[1],0)*Math.random();for(const[k,v]of p)if((s-=v)<0)return k;return'ghost'}
 // 寒潭的狐改成狼群，一次來一小群
 function arrive(k){if(G.area===1&&k==='fox'){const[x,y]=edge();for(let i=0;i<4;i++)foe(k,x+rnd(-34,34),y+rnd(-34,34));return 4}foe(k);return 1}
@@ -99,9 +100,9 @@ function curve(T,t){for(let i=1;i<T.length;i++)if(t<T[i][0]){const[a,b]=T[i-1],[
 function once(k,t,f){if(!G.done[k]&&G.t>=t){G.done[k]=1;f()}}
 function altars(){const g=G,a0=rnd(TAU);g.altars=[0,1,2].map(i=>({x:g.x+Math.cos(a0+i*TAU/3)*165,y:g.y+Math.sin(a0+i*TAU/3)*165,p:0,on:0,cd:0}));g.altT=42;g.arr=0;ban('陣眼現世','踏入圓陣即可築起陣塔，三塔成大陣')}
 function events(){const g=G;
- once('tip',.3,()=>g.area===1?ban('寒　潭','冰面會滑，打碎冰柱可凍住妖怪'):ban('斬妖開局','拖曳走位，輕點放絕招'));if(g.gift)once('gift',3.4,()=>ban('先天悟性','靈脈加成：開局多學會「'+TREAS[g.gift].n+'」','sm'));
- once('e1',60,()=>{foe('elite');ban(g.area===1?'冰猿現身':'精怪現身','擊敗可得寶箱')});once('w1',114,()=>ban('妖潮將至','','warn'));once('a1',118,altars);
- once('b1',150,()=>spawnBoss(1));once('e2',185,()=>foe('elite'));once('e3',222,()=>foe('elite'));once('w2',234,()=>ban('妖潮再起','','warn'));once('a2',238,altars);once('e4',270,()=>{foe('elite');foe('elite')});
+ once('tip',.3,()=>g.tb?ban(g.A0.n+'　第'+CN[g.tb-1]+'重',TRIB[g.tb]):g.area===1?ban('寒　潭','冰面會滑，打碎冰柱可凍住妖怪'):ban('斬妖開局','拖曳走位，輕點放絕招'));if(g.gift)once('gift',3.4,()=>ban('先天悟性','靈脈加成：開局多學會「'+TREAS[g.gift].n+'」','sm'));
+ once('e1',60,()=>{elite();ban(g.area===1?'冰猿現身':'精怪現身','擊敗可得寶箱')});once('w1',114,()=>ban('妖潮將至','','warn'));once('a1',118,altars);
+ once('b1',150,()=>spawnBoss(1));once('e2',185,elite);once('e3',222,elite);if(g.tb>4)once('b3',228,()=>{if(!g.boss){spawnBoss(1);g.boss.nc=1}});once('w2',234,()=>ban('妖潮再起','','warn'));once('a2',238,altars);once('e4',270,()=>{elite();elite()});
  once('b2',RUN,()=>{for(const e of g.foes)if(!e.boss){kill(e,1);splat(e.x,e.y)}spawnBoss(g.area===1?3:2)})}
 function spawnBoss(n){const g=G,b=n===1?{hp:2100,sp:66,dm:18,r:30,xp:30}:n===3?{hp:9000,sp:88,dm:20,r:34,xp:0}:{hp:9500,sp:74,dm:20,r:24,xp:0};b.hp*=g.A0.m;
  if(g.boss)kill(g.boss,1);const e={...b,k:'boss',boss:n,x:g.x,y:g.y-H/2-20,hm:b.hp,id:g.uid++,ph:0,cd:2.5,st:0,life:0,seg:[],kx:0,ky:0};if(n===1)for(let i=0;i<13;i++)e.seg.push({x:e.x,y:e.y-i*18});g.foes.push(e);g.boss=e;ban(n===1?'妖王　墨蛟':n===3?'妖王　冰鯉':'天劫　心魔',n===1?'朱砂紅處，速速避開':n===3?'潭影游來時，快離開紅圈':'斬去心魔，即可飛升','warn');SFX.boss()}
@@ -190,12 +191,14 @@ function slash(a,r,h,d,dl,dir,L){SFX.slash();G.fx.push({k:'arc',a,r,h,dir,L,t:.3
 function giant(x,y,s,r,d){G.fx.push({k:'giant',x,y,s,r,t:.42,T:.42,end:()=>{G.shake=Math.max(G.shake,10);G.stop=Math.max(G.stop,.05);boom(x,y,r,d,{main:1,L:6});G.fx.push({k:'rune',x,y,r,t:.6,T:.6})}})}
 function cutAt(x,y,a,L){if(G.fx.length<80)G.fx.push({k:'cut',x,y,a,L,t:.2,T:.2})}
 function bolt(e,d,L=1){const r=(30+5*Math.min(L,5))*G.S.area;SFX.bolt();G.fx.push({k:'bolt',x:e.x,y:e.y,t:.32,T:.32,s:rnd(99)|0,L,r});if(L>2)G.shake=Math.max(G.shake,2);if(L>4)G.fx.push({k:'boom',x:e.x,y:e.y,r,t:.32,T:.32,L,c:'thunder'});near(e.x,e.y,r,q=>hit(q,d))}
-function active(){const g=G;if(!g||g.charge<1||g.over||g.won)return;g.charge-=1;SFX.act();cutin(g.C);g.slowmo=.45;g.shake=8;g.zm=.09;g.fl=1;ink(g.x,g.y-20,22,300);petal(g.x,g.y-20,14,36);
+function active(){const g=G;if(!g||g.charge<1||g.over||g.won)return;g.charge-=1;SFX.act();cutin(g.C);g.slowmo=.45;g.shake=8;g.zm=.09;g.fl=1;ink(g.x,g.y-20,22,300);petal(g.x,g.y-20,14,36);starUlt();
  if(g.ch==='qing'){g.dash=.42;g.da=Math.atan2(g.ldy,g.ldx);g.dh=new Set();g.inv=1;g.dp=g.brk===1?[]:null}
- if(g.ch==='mo'){g.frz=3;g.fx.push({k:'seal',x:g.x,y:g.y,r:W*.55,t:1.1,T:1.1});for(const e of g.foes)if(seen(e)&&Math.random()<.4)later(rnd(.1,.5),()=>g.fx.push({k:'boom',x:e.x,y:e.y,r:34,t:.35,T:.35,i:2}))}
- if(g.ch==='mo'&&g.brk===2)jail(g.x,g.y,150*g.S.area,3.4,13+g.lv*.6,Math.max(3,Math.min(5,g.own.prison||3)));
- if(g.ch==='li'){chipIn(g.x,g.y,200,99);liBreak(g);near(g.x,g.y,230,e=>hit(e,85+g.lv*7,{raw:1,kb:80}));for(let i=0;i<3;i++)g.fx.push({k:'ring',x:g.x,y:g.y,r:230,t:.5+i*.13,T:.5,n:[3,2,1][i]});g.fx.push({k:'orbs',x:g.x,y:g.y,r:250,t:.95,T:.95});for(const q of g.gems)q.m=1;g.shake=12}
+ if(g.ch==='mo')moUlt(g);
+ if(g.ch==='li')liUlt(g);
  if(g.ch==='yan'){g.spin=3;g.spT=0;g.inv=Math.max(g.inv,3.2);sip(.5);if(g.brk===2){const o=rnd(TAU);for(let i=0;i<3;i++)toss(g.x+Math.cos(o+i*TAU/3)*120,g.y+Math.sin(o+i*TAU/3)*120,Math.max(3,Math.min(5,g.own.gourd||3)))}}}
+function moUlt(g){g.frz=3;starBind();g.fx.push({k:'seal',x:g.x,y:g.y,r:W*.55,t:1.1,T:1.1});for(const e of g.foes)if(seen(e)&&Math.random()<.4)later(rnd(.1,.5),()=>g.fx.push({k:'boom',x:e.x,y:e.y,r:34,t:.35,T:.35,i:2}));
+ if(g.brk===2)jail(g.x,g.y,150*g.S.area,3.4,13+g.lv*.6,Math.max(3,Math.min(5,g.own.prison||3)))}
+function liUlt(g){{starLi();chipIn(g.x,g.y,200,99);liBreak(g);near(g.x,g.y,230,e=>hit(e,85+g.lv*7,{raw:1,kb:80}));for(let i=0;i<3;i++)g.fx.push({k:'ring',x:g.x,y:g.y,r:230,t:.5+i*.13,T:.5,n:[3,2,1][i]});g.fx.push({k:'orbs',x:g.x,y:g.y,r:250,t:.95,T:.95});for(const q of g.gems)q.m=1;g.shake=12}}
 
 // 五行輪轉的突破變化：放火推浪，或纏住十隻
 function liBreak(g){if(g.brk===1){const o=rnd(TAU);for(let i=0;i<5;i++){const a=o+i*TAU/5;g.pools.push({fr:1,x:g.x+Math.cos(a)*105,y:g.y+Math.sin(a)*105,r:42*g.S.area,t:3.2,d:11,tk:0,L:4})}later(.25,()=>{for(let i=0;i<5;i++)tide(o+i*TAU/5,24+g.lv,4)})}
@@ -212,7 +215,7 @@ function petAI(g,dt){const p=g.pet||(g.pet={x:g.x-50,y:g.y,cd:1,f:1,hs:new Set()
 function step(dt){const g=G;if(!g||g.over)return;const S=g.S;
  if(g.won){g.won-=dt;if(g.won<=0){g.over=1;finish(true);return}}
  if(g.t<RUN){g.t=Math.min(RUN,g.t+dt)}events();
- g.inv-=dt;g.charge=Math.min(g.cm,g.charge+dt/g.C.cd);if(g.V.ward&&!g.ward&&(g.wardT-=dt)<=0)g.ward=1;if(g.chill>0)g.chill-=dt;if(g.area===1)pillars();if(g.brk===1&&g.ch==='mo')petAI(g,dt);if(g.ch==='yan')g.dk=Math.max(0,g.dk-dt*(g.brk===2?.025:.05));if(g.spin>0)dance(g,dt);g.shake*=.88;g.zm*=Math.exp(-5*dt);g.red=Math.max(0,g.red-dt*2.2);g.fl=Math.max(0,(g.fl||0)-dt*3);g.atk=Math.max(0,g.atk-dt*6);if(g.cbt>0&&(g.cbt-=dt)<=0)g.cb=0;if(g.cbf>0)g.cbf-=dt;
+ g.inv-=dt;g.charge=Math.min(g.cm,g.charge+dt/g.C.cd);if(g.V.ward&&!g.ward&&(g.wardT-=dt)<=0)g.ward=1;if(g.chill>0)g.chill-=dt;if(g.area===1)pillars();if(g.brk===1&&g.ch==='mo')petAI(g,dt);if(g.ch==='yan')g.dk=Math.max(0,g.dk-dt*(g.brk===2?.025:.05));if(g.spin>0)dance(g,dt);starStep(dt);g.shake*=.88;g.zm*=Math.exp(-5*dt);g.red=Math.max(0,g.red-dt*2.2);g.fl=Math.max(0,(g.fl||0)-dt*3);g.atk=Math.max(0,g.atk-dt*6);if(g.cbt>0&&(g.cbt-=dt)<=0)g.cb=0;if(g.cbf>0)g.cbf-=dt;
  // 走位
  const m=Math.hypot(g.dx,g.dy);g.mv=m>.1;if(g.mv){g.ldx=g.dx/m;g.ldy=g.dy/m;if(Math.abs(g.dx)>.12)g.face=Math.sign(g.dx);g.sd=(g.sd||0)-dt;if(g.sd<=0){const q=g.eq.boot[1];g.sd=q>2?.05:.11;g.pt.push({x:g.x-g.ldx*8+rnd(-5,5),y:g.y+rnd(-2,3),vx:-g.ldx*24,vy:-rnd(6,q>2?34:14),r:q>2?rnd(1.6,3.6):rnd(1,2.6),t:q>2?.55:.35,T:q>2?.55:.35,c:q>5?PEARL[g.t*6&3]:q>2?QG[q]:'#8f8d82'})}}
  // 起步與轉向帶一點慣性，鏡頭往前進方向多看一點
@@ -237,7 +240,7 @@ function step(dt){const g=G;if(!g||g.over)return;const S=g.S;
    if(Math.abs(ax)>W/2+190||Math.abs(ay)>H/2+190){[e.x,e.y]=edge()}}
   if(!e.sub&&D2(e.x,e.y,g.x,g.y-8)<(e.r+9)**2)hurt(e.dm)}
  // 自動出招
- for(const id in g.own){if(PASS[id])continue;g.T[id]=(g.T[id]||0)-dt;if(g.T[id]<=0){const w=CAST[id](g.own[id]);g.T[id]=w*S.cd;if(id===g.wp&&w>.5){g.atk=1;castFx();if(g.ch==='yan'&&g.brk===1&&g.dk>.5){const e=closest(1)[0];if(e)shadow(g.x,g.y-14,Math.atan2(e.y-g.y+14,e.x-g.x),30+g.lv*1.6,3)}}}}
+ const qk=g.ch==='mo'&&g.frz>0&&st(6)?2:1;for(const id in g.own){if(PASS[id])continue;g.T[id]=(g.T[id]||0)-dt*qk;if(g.T[id]<=0){const w=CAST[id](g.own[id]);g.T[id]=w*S.cd;starCast(id,w);if(id===g.wp&&w>.5){g.atk=1;castFx();if(g.ch==='yan'&&g.brk===1&&g.dk>.5){const e=closest(1)[0];if(e)shadow(g.x,g.y-14,Math.atan2(e.y-g.y+14,e.x-g.x),30+g.lv*1.6,3)}}}}
  const wl=g.own.wheel;if(wl){const cyc=4*S.dur+2.4,on=wl>5||(g.t+ (g.boss?g.boss.life:0))%cyc<4*S.dur;g.wOn=on;g.wheel+=dt*3.3;if(on){const n=2+(wl>1)+(wl>3)+(wl>4)+S.cnt+(wl>5?1:0),r=(64+3*wl)*S.area*(g.F.wheelA?1+.75*Math.max(0,Math.sin((g.time||0)*1.9)):1);g.wn=n;g.wr=r;for(let i=0;i<n;i++){const a=g.wheel+i*TAU/n;near(g.x+Math.cos(a)*r,g.y-12+Math.sin(a)*r,13,e=>{if(!(e.wc>g.time)){e.wc=g.time+.42;hit(e,13+4*wl,{kb:7});if(g.F.wheelB&&!(g.wbT>g.time)&&Math.random()<.4){g.wbT=g.time+.16;shoot({k:'sw',x:e.x,y:e.y-14,a:a+Math.PI/2,v:430,d:13+3*wl,pc:1,hm:closest(4,e.x,e.y,260).find(z=>z!==e),r:12,L:Math.min(wl,5),t:1.4})}}});if(wl>5){const b=-g.wheel*.8+i*TAU/n;near(g.x+Math.cos(b)*r*1.55,g.y-12+Math.sin(b)*r*1.55,16,e=>{if(!(e.wd>g.time)){e.wd=g.time+.42;hit(e,22,{kb:5})}})}}}}
  g.time=(g.time||0)+dt;if(S.regen&&g.hp<g.hpMax)g.hp=Math.min(g.hpMax,g.hp+S.regen*dt);
  const au=g.own.aura;if(au){g.ar=(54+7*au+(au>5?22:0))*S.area;g.at=(g.at||0)-dt;if(g.at<=0){g.at=.5;near(g.x,g.y-8,g.ar,e=>hit(e,5+3.4*au));if(au>5)g.hp=Math.min(g.hpMax,g.hp+.6)}if(g.F.auraB)for(const b of g.eb)if(b.t>0&&D2(b.x,b.y,g.x,g.y-8)<g.ar**2){b.t=0;g.fx.push({k:'spark',x:b.x,y:b.y,a:rnd(TAU),cr:0,L:au,t:.2,T:.2})}}
@@ -253,7 +256,7 @@ function step(dt){const g=G;if(!g||g.over)return;const S=g.S;
 if(f.go&&f.t<=f.T){f.go();f.go=null}if(f.k==='wave'&&f.t<=f.T){const r=f.r*(1-Math.max(0,f.t)/f.T);near(f.x,f.y,r,e=>{if(!f.hs.has(e.id)){f.hs.add(e.id);hit(e,f.d,{main:1,slow:f.sl,kb:5})}})}if(f.t<=0&&f.end)f.end()}
  // 陣眼與陣塔
  if(g.altars.length){g.altT-=dt;let on=0;for(const a of g.altars){if(!a.on){a.p=clamp(a.p+(D2(a.x,a.y,g.x,g.y)<36*36?dt/1.5:-dt*.3),0,1);if(a.p>=1){a.on=1;SFX.note(7);near(a.x,a.y,90,e=>hit(e,30,{raw:1}));g.fx.push({k:'ring',x:a.x,y:a.y,r:90,t:.5,T:.5})}}else{on++;a.cd-=dt;if(a.cd<=0){const e=closest(1,a.x,a.y,260)[0];if(e){a.cd=.55;chase({L:2,r:12,x:a.x,y:a.y-44,a:Math.atan2(e.y-a.y+44,e.x-a.x),v:440,d:20+g.lv*1.8,pc:1})}}}}
-  if(on===3&&!g.arrDone){g.arrDone=1;g.arr=20;g.altT=Math.max(g.altT,20);ban('三才大陣','陣內妖怪減速並持續受傷');SFX.act()}if(g.altT<=0){g.altars=[];g.arrDone=0}}if(g.arr>0)g.arr-=dt;
+  if(on===3&&!g.arrDone){g.arrDone=1;g.arrN=1;g.arr=20;g.altT=Math.max(g.altT,20);ban('三才大陣','陣內妖怪減速並持續受傷');SFX.act()}if(g.altT<=0){g.altars=[];g.arrDone=0}}if(g.arr>0)g.arr-=dt;
  // 撿取
  for(const q of g.gems){const d=D2(q.x,q.y,g.x,g.y-8);if(q.m||d<S.pick**2){q.m=1;const l=Math.sqrt(d)||1,v=Math.max(120+(q.mt=(q.mt||0)+dt)*900,l*3)*dt;q.x+=(g.x-q.x)/l*v;q.y+=(g.y-8-q.y)/l*v;if(l<v+13){q.got=1;g.xp+=q.v*S.xp;SFX.gem()}}}
  for(const q of g.items)if(D2(q.x,q.y,g.x,g.y)<30*30){q.got=1;SFX.note(5);if(q.k==='heal')g.hp=Math.min(g.hpMax,g.hp+g.hpMax*.25);if(q.k==='mag')for(const z of g.gems)z.m=1;if(q.k==='ice')g.frz=Math.max(g.frz,5);if(q.k==='bomb'){for(const e of g.foes)if(seen(e))hit(e,e.boss?200:120+g.t,{raw:1});g.fx.push({k:'ring',x:g.x,y:g.y,r:W*.7,t:.5,T:.5});g.shake=9}ban({heal:'回春丹',mag:'聚靈幡',ice:'寒玉符',bomb:'震天雷'}[q.k],'','sm')}
@@ -262,7 +265,7 @@ if(f.go&&f.t<=f.T){f.go();f.go=null}if(f.k==='wave'&&f.t<=f.T){const r=f.r*(1-Ma
  g.foes=g.foes.filter(e=>!e.dead);g.shots=g.shots.filter(s=>s.t>0);g.eb=g.eb.filter(b=>b.t>0);g.pools=g.pools.filter(p=>p.t>0);g.haz=g.haz.filter(h=>!h.dead);g.fx=g.fx.filter(f=>f.t>0);g.gems=g.gems.filter(q=>!q.got);g.items=g.items.filter(q=>!q.got);g.chests=g.chests.filter(q=>!q.got);g.spl=g.spl.filter(s=>s.t<16);g.txt=g.txt.filter(s=>s.t>0);g.pt=g.pt.filter(p=>p.t>0);
  for(let i=0;i<5;i++)g.scn[i]=lerp(g.scn[i],i<=g.realm?1:0,dt*.7);
  // 升級
- if(g.xp>=need(g.lv)&&!g.won){g.xp-=need(g.lv);g.lv++;g.ups++;const r=Math.min(4,(g.lv-1)/5|0);if(r>g.realm){g.realm=r;g.hp=Math.min(g.hpMax,g.hp+g.hpMax*.25);g.fx.push({k:'ring',x:g.x,y:g.y,r:260,t:.8,T:.8});near(g.x,g.y,200,e=>hit(e,30,{raw:1,kb:50}));ban('突破　'+REALM[r],'山河漸現')}SFX.up();levelUp()}
+ if(g.xp>=need(g.lv)&&!g.won){g.xp-=need(g.lv);g.lv++;g.ups++;const r=Math.min(4,(g.lv-1)/5|0);if(r>g.realm){g.realm=r;g.hp=Math.min(g.hpMax,g.hp+g.hpMax*.25);g.fx.push({k:'ring',x:g.x,y:g.y,r:260,t:.8,T:.8});near(g.x,g.y,200,e=>hit(e,30,{raw:1,kb:50}));ban('突破　'+REALM[r],'山河漸現');if(g.ch==='mo'&&st(5))moUlt(g)}SFX.up();levelUp()}
 }
 function steam(x,y){const g=G;SFX.boom();g.fx.push({k:'boom',x,y,r:92*g.S.area,t:.6,T:.6,i:6});near(x,y,92*g.S.area,e=>hit(e,40+g.lv*3,{kb:16}))}
 // 寒潭妖怪的行為。回傳這一步的速度，-1 代表已經自己處理完
@@ -283,7 +286,7 @@ function options(n=3){const g=G,o=g.own,at=Object.keys(o).filter(k=>!PASS[k]),ps
  const wt=g.want.filter(k=>!o[k]);if((g.ups<=2||wt.length&&g.ups<=6)&&ar.length<4){const f=wt.length?wt:g.C.arts.filter(k=>!o[k]);const k=f[Math.random()*f.length|0];out.push({id:k});pool.splice(pool.findIndex(p=>p[0]===k),1)}
  while(out.length<n&&pool.length){let s=pool.reduce((a,b)=>a+b[1],0)*Math.random(),i=0;for(;i<pool.length-1;i++)if((s-=pool[i][1])<0)break;out.push({id:pool[i][0]});pool.splice(i,1)}
  if(out.length<n)out.push({id:'_heal'});if(out.length<n)out.push({id:'_gold'});return out.slice(0,n)}
-function gain(o){const g=G;if(o.id==='_heal')g.hp=Math.min(g.hpMax,g.hp+g.hpMax*.4);else if(o.id==='_gold')g.gold=(g.gold||0)+25;else{g.own[o.id]=(g.own[o.id]||0)+1;g.T[o.id]=0;if(o.evo&&!g.evoAt)g.evoAt=g.t;calc()}g.inv=Math.max(g.inv,1)}
+function gain(o){const g=G;if(o.id==='_heal')g.hp=Math.min(g.hpMax,g.hp+g.hpMax*.4);else if(o.id==='_gold')g.gold=(g.gold||0)+25;else{g.own[o.id]=(g.own[o.id]||0)+1;g.T[o.id]=0;if(o.evo&&!g.evoAt)g.evoAt=g.t;starGain(o);calc()}g.inv=Math.max(g.inv,1)}
 function rollChest(){const g=G,r=Math.random(),n=g.first?3:r<.05?5:r<.25?3:1;g.first=0;const got=[];for(let i=0;i<n;i++){const o=options(3),k=o.find(q=>q.evo)||o.find(q=>g.own[q.id])||o[0];gain(k);got.push(k)}return got}
 
 // ---- 畫面 ----

@@ -1,6 +1,6 @@
 // 仙緣：抽取、造型與角色入門。仙緣籤只能玩到，不賣錢
 // 機率（%）、保底、重複時換成的碎片、碎片可換的價格
-const ODDS={char:2,look:8,fab:25},PITY={fab:10,char:40},DUP={fab:5,look:20,char:60},PRICE={fab:20,look:60,char:150};
+const ODDS={char:2,look:8,fab:25},PITY={fab:10,char:40},DUP={fab:5,look:20,char:60},PRICE={fab:20,look:60,char:150,star:120};
 const JOIN={mo:'破青竹山就會入門，也能在仙緣提早遇見',li:'破寒潭就會入門，也能在仙緣提早遇見',yan:'只在仙緣現身'};
 const LOOKS=Object.keys(CHARS).flatMap(c=>[c+'1',c+'2']),baseOf=k=>k.replace(/\d/,''),lookN=k=>LOOK[baseOf(k)][+k.slice(baseOf(k).length)];
 const hasC=c=>SV.chars.includes(c),mine=()=>Object.keys(CHARS).filter(hasC),hasL=k=>k===baseOf(k)||SV.looks.includes(k),lkOf=c=>c+(SV.look[c]||'');
@@ -10,14 +10,14 @@ function joinUp(){const n=[];[['mo',0],['li',1]].forEach(([c,a])=>{if(SV.clr[a]&
 function giveFb(id){const c=fbOwner(id),on=SV.fbOn[c]||[];SV.fb.push(id);if(on.length<fbMax()&&!on.some(x=>fbArt(x)===fbArt(id)))wear(id)}
 // 抽一籤。角色與造型在集滿以前不會重複；法器可能重複，重複會變成碎片
 function draw1(){SV.tick--;SV.pc++;SV.pf++;const r=Math.random()*100;let k=SV.pc>=PITY.char||r<ODDS.char?'char':r<ODDS.char+ODDS.look?'look':SV.pf>=PITY.fab||r<ODDS.char+ODDS.look+ODDS.fab?'fab':'etc';const big=k==='char';if(k!=='etc')SV.pf=0;
- if(big){SV.pc=0;const a=leftC();if(a.length){const id=a.includes('yan')&&Math.random()<.6?'yan':one(a);SV.chars.push(id);return{k,id}}k='look'}
+ if(big){SV.pc=0;const a=leftC();if(a.length){const id=a.includes('yan')&&Math.random()<.6?'yan':one(a);SV.chars.push(id);return{k,id}}if(starRoom()>0){SV.sp++;return{k:'star'}}k='look'}
  if(k==='look'){const a=leftL();if(a.length){const id=one(a);SV.looks.push(id);return{k,id}}const n=big?DUP.char:DUP.look;SV.shard+=n;return{k:'shard',n,big:1}}
  if(k==='fab'){const id=one(Object.keys(FB).filter(f=>hasC(fbOwner(f))));if(SV.fb.includes(id)){SV.shard+=DUP.fab;return{k,id,dup:DUP.fab}}giveFb(id);return{k,id}}
  const t=Math.random()*3|0;if(!t){SV.stone+=8;return{k:'stone',n:8}}if(t<2){SV.gold+=30;return{k:'gold',n:30}}SV.shard+=3;return{k:'shard',n:3}}
 // 臉部縮圖
 function face(k,c=''){const[x,y]=FACE[k],p=v=>Math.round(Math.max(0,Math.min(1,v))*100);return `<i class="fc ${c}" style="background-image:url(img/${k}.webp);background-position:${p((x*.03-.5)/2)}% ${p((y*.045-.5)/3.5)}%"></i>`}
 const tickTile=n=>`<div><span class="fbi">${ico('_tick')}<s>×${n}</s></span><small>仙緣籤</small></div>`;
-function prize(o){const nm={char:()=>CHARS[o.id].n,look:()=>lookN(o.id),fab:()=>FB[o.id].n,stone:()=>'洗練石',gold:()=>'靈石',shard:()=>'玉片'}[o.k]();return `<div class="pz ${o.k}">${o.k==='char'||o.k==='look'?face(o.id):o.k==='fab'?ico(o.id):ico('_'+o.k)}${o.n||o.dup?`<s>×${o.n||1}</s>`:''}<small>${nm}</small>${o.dup?`<em>重複，玉片 +${o.dup}</em>`:o.k==='char'?'<em>入門</em>':o.k==='look'?'<em>造型</em>':o.k==='fab'?'<em>新法器</em>':''}</div>`}
+function prize(o){const nm={char:()=>CHARS[o.id].n,look:()=>lookN(o.id),fab:()=>FB[o.id].n,stone:()=>'洗練石',gold:()=>'靈石',shard:()=>'玉片',star:()=>'星引'}[o.k]();return `<div class="pz ${o.k==='star'?'char':o.k}">${o.k==='char'||o.k==='look'?face(o.id):o.k==='fab'?ico(o.id):ico('_'+o.k)}${o.n||o.dup?`<s>×${o.n||1}</s>`:''}<small>${nm}</small>${o.dup?`<em>重複，玉片 +${o.dup}</em>`:o.k==='star'?'<em>點亮命星</em>':o.k==='char'?'<em>入門</em>':o.k==='look'?'<em>造型</em>':o.k==='fab'?'<em>新法器</em>':''}</div>`}
 function seek(n){if(SV.tick<n)return;const L=Array.from({length:n},draw1);save();L.forEach(o=>{if(o.k==='char'||o.k==='look')im(o.id)});
  over(`<div class="slips">${Array.from({length:n},(_,i)=>`<i style="--i:${i}">${ico('_tick')}</i>`).join('')}</div><p>天機流轉……</p>`);SFX.tal();
  let done=0;const go=()=>{if(done)return;done=1;$('ov').onclick=null;reveal(L.filter(o=>o.k==='char'||o.k==='look'),L)};$('ov').onclick=()=>{if(performance.now()>=lock)go()};setTimeout(go,1100)}
@@ -30,16 +30,16 @@ function reveal(q,L){const o=q.shift();if(o){const c=baseOf(o.id),C=CHARS[c],big
 // 換角色：記得每個人各自帶的武器，沒帶過就拿最好的本命武器
 function useC(c){SV.ch=c;const f=CHARS[c].fav,w=byId(SV.wps[c]);SV.on.weapon=(w||SV.items.filter(x=>x.k===f).sort((a,b)=>b.q-a.q||hasFx(b)-hasFx(a))[0]).i;DOLL.f=1}
 let fsure='';
-function buyF(k,id){const c=PRICE[k];if(SV.shard<c)return;if(fsure!==id){fsure=id;return}fsure='';SV.shard-=c;if(k==='char'){SV.chars.push(id);note=CHARS[id].n+'入門了'}if(k==='look'){SV.looks.push(id);note=`得到造型「${lookN(id)}」`}if(k==='fab'){giveFb(id);note=`得到法器「${FB[id].n}」`}SFX.up()}
+function buyF(k,id){const c=PRICE[k];if(SV.shard<c)return;if(fsure!==id){fsure=id;return}fsure='';SV.shard-=c;if(k==='char'){SV.chars.push(id);note=CHARS[id].n+'入門了'}if(k==='star'){SV.sp++;note='得到一枚星引，到首頁點「命星」使用'}if(k==='look'){SV.looks.push(id);note=`得到造型「${lookN(id)}」`}if(k==='fab'){giveFb(id);note=`得到法器「${FB[id].n}」`}SFX.up()}
 function fatePane(){const lc=leftC(),hot=['yan','mo','li'].find(c=>!hasC(c)),ll=leftL(),pic=hot||ll[0]||'yan2',C=CHARS[baseOf(pic)],row=(k,id,pc,n,s)=>`<div class="it">${pc}<div><strong>${n}</strong><small>${s}</small></div><button data-sb="${k}:${id}" ${SV.shard<PRICE[k]?'disabled':''}>${fsure===id?'確定換？':PRICE[k]+' 玉片'}</button></div>`,fl=Object.keys(FB).filter(f=>hasC(fbOwner(f))&&!SV.fb.includes(f));
  return `<div class="bnr"><img src="img/${pic}.webp" alt="${C.n}" style="object-position:50% ${FACE[pic][1]<25?6:22}%"><div><small>${hot?'有緣人':ll.length?'新造型':'全部集滿'}</small><h2>${hot?C.n:lookN(pic)}</h2><p>${hot?C.way:C.n}</p></div></div>
  <div class="tks"><span>${ico('_tick')}仙緣籤 <b>${SV.tick}</b></span><span>${ico('_shard')}玉片 <b>${SV.shard}</b></span></div>${note?`<p class="ok" role="status">${note}</p>`:''}
  <div class="two"><button class="go alt" data-n="1" ${SV.tick<1?'disabled':''}>求一籤</button><button class="go" data-n="10" ${SV.tick<10?'disabled':''}>求十籤</button></div>
- <p class="tip">再 ${PITY.fab-SV.pf} 籤內必得法器或更好的；再 ${PITY.char-SV.pc} 籤內必得${lc.length?'新角色':ll.length?'新造型':'大獎玉片'}。</p>
- <details><summary>每種機率是多少？</summary><p>新角色 ${ODDS.char}%、造型 ${ODDS.look}%、法器 ${ODDS.fab}%，其餘是洗練石、靈石或玉片。</p><p>角色與造型在集滿以前不會重複。全部角色入門後，角色那一份改給造型；造型也集滿就給玉片。法器重複會變成 ${DUP.fab} 玉片。</p></details>
- <h3>怎麼拿仙緣籤</h3><p>每局撐過 1 分鐘得 1 籤，過半得 2 籤，破關得 3 籤。第一次破關多 5 籤，山河圖的寶箱也會開出來。仙緣籤只能玩到，不賣錢。</p>
+ <p class="tip">再 ${PITY.fab-SV.pf} 籤內必得法器或更好的；再 ${PITY.char-SV.pc} 籤內必得${lc.length?'新角色':starRoom()>0?'星引':ll.length?'新造型':'大獎玉片'}。</p>
+ <details><summary>每種機率是多少？</summary><p>新角色 ${ODDS.char}%、造型 ${ODDS.look}%、法器 ${ODDS.fab}%，其餘是洗練石、靈石或玉片。</p><p>角色與造型在集滿以前不會重複。全部角色入門後，角色那一份改給星引，可以點亮任何一位的命星；命星也全滿才改給造型或玉片。法器重複會變成 ${DUP.fab} 玉片。</p></details>
+ <h3>怎麼拿仙緣籤</h3><p>每局撐過 1 分鐘得 1 籤，過半得 2 籤，破關得 3 籤，劫數每一重再多 1 籤。第一次破關多 5 籤，山河圖的寶箱也會開出來。仙緣籤只能玩到，不賣錢。</p>
  ${SV.gift3?'':'<div class="gift"><p>試玩專用：直接拿 40 籤，先看看抽到角色是什麼感覺。</p><button class="go" data-x="gift3">領取 40 籤</button></div>'}
- <h3>玉片兌換</h3>${lc.map(c=>row('char',c,face(c),CHARS[c].n,JOIN[c])).join('')}${ll.map(k=>row('look',k,face(k),lookN(k),CHARS[baseOf(k)].n+'的造型')).join('')}${fl.map(f=>row('fab',f,ico(f),FB[f].n,FB[f].d)).join('')||(lc.length||ll.length?'':'<p class="ok">全部都收集到了。</p>')}`}
+ <h3>玉片兌換</h3>${!lc.length&&starRoom()>0?row('star','x',ico('_star'),'星引','點亮任何一位角色的一顆命星。目前有 '+SV.sp+' 枚'):''}${lc.map(c=>row('char',c,face(c),CHARS[c].n,JOIN[c])).join('')}${ll.map(k=>row('look',k,face(k),lookN(k),CHARS[baseOf(k)].n+'的造型')).join('')}${fl.map(f=>row('fab',f,ico(f),FB[f].n,FB[f].d)).join('')||(lc.length||ll.length||starRoom()>0?'':'<p class="ok">全部都收集到了。</p>')}`}
 // 造型圖（有場景的畫）與立繪（去背全身）切換
 const artBtn=()=>`<div class="avs" role="group" aria-label="畫面">${['造型圖','立繪'].map((n,i)=>`<button data-av="${i}" class="${SV.av===i?'on':''}" aria-pressed="${SV.av===i}">${n}</button>`).join('')}</div>`;
 // 造型列：點了就換上；還沒得到的會說明去哪拿
