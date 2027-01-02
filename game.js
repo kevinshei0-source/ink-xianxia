@@ -1,6 +1,6 @@
 // 遊戲核心：step(dt) 推進世界，draw() 畫出來
 const cv=document.getElementById('cv'),cx=cv.getContext('2d');
-const HH=82;let Q=1.75,W=420,H=800,Z=1,DP=1,G=null;
+const HH=82;const QS=[2.5,2,1.6,1.25,1];let QI=0;try{QI=clampQ(+localStorage.getItem("ink-q"))}catch{}function clampQ(v){return v>0&&v<QS.length?v|0:0}let Q=QS[QI],W=420,H=800,Z=1,DP=1,G=null;
 const D2=(a,b,c,d)=>(a-c)**2+(b-d)**2,lerp=(a,b,t)=>a+(b-a)*t,clamp=(v,a,b)=>v<a?a:v>b?b:v;
 const need=n=>Math.round(5+8.6*(n-1)+.27*(n-1)**2);
 const info=id=>WEAPONS[id]||TREAS[id]||PASS[id];
@@ -391,6 +391,8 @@ function fxDraw(c,f){if(f.t>f.T||f.k==='wait')return;const u=clamp(1-f.t/f.T,0,1
  if(f.k==='bolt'&&!f.red){const w=128+(f.L||1)*16,h=w*2.1,b=.83;c.translate(f.x,f.y);c.beginPath();c.rect(-w,-h*b,w*2,h*Math.min(1,u*5+.25));c.clip();c.globalAlpha=Math.min(1,(1-u)*1.9);if((f.s||0)%2)c.scale(-1,1);dr(c,F,7,-w/2,-h*b,w,h);if(T){c.scale(-1,1);c.globalAlpha*=.6;dr(c,F,7,-w*.36,-h*b,w*.72,h)}}
  else if(f.k==='bolt'||f.k==='arcs'){const L=f.L||1,r=seeded(f.s||5),x=f.x2??f.x,y=f.y2??f.y,X=f.x2!==undefined?f.x:f.x+30,Y=f.y2!==undefined?f.y:f.y-380,P=[[X,Y]];for(let i=1;i<10;i++)P.push([lerp(X,x,i/10)+(r()-.5)*46,lerp(Y,y,i/10)+(r()-.5)*16]);P.push([x,y]);const w=(f.red?7:5+L*1.7)*(1-u*.7),line=(p,w,col)=>{c.strokeStyle=col;c.lineWidth=w;c.lineJoin='round';c.beginPath();p.forEach((q,i)=>i?c.lineTo(q[0],q[1]):c.moveTo(q[0],q[1]));c.stroke()},col=f.red?'#d0342a':tc(T)[0];c.globalAlpha=Math.min(1,(1-u)*1.8)*.3;line(P,w*3,col);c.globalAlpha=Math.min(1,(1-u)*1.8);line(P,w,col);line(P,w*.35,'#fffdf0')}
  if(f.k==='after'){c.translate(f.x,f.y);c.scale(f.f,1);c.globalAlpha=.4*(1-u);drawHero(c,G.lk,HH,1,1)}
- if(f.k==='orbs'){const r=f.r*(.2+.85*u);['#b9872f','#3f8a6a','#2f62a0','#b03a28','#8a6a48'].forEach((k,i)=>{const a=i*TAU/5+u*4;for(let j=5;j>=0;j--){const q=a-j*.13,x=f.x+Math.cos(q)*r,y=f.y-20+Math.sin(q)*r;c.globalAlpha=(1-u)*(1-j*.15);if(!j)glow(c,x,y,34,k,.5);shape(c,c=>c.arc(x,y,17-j*2.2,0,TAU),j?k:'#fffbe8')}})}
+ if(f.k==='orbs'){const r=f.r*(.2+.85*u),al=Math.min(1,(1-u)*1.8);[['#f0cf7c','#b9872f','#6b4710'],['#9fd6b4','#3f8a6a','#1b4636'],['#a5c8ea','#2f62a0','#163258'],['#f0a48e','#b03a28','#5f160e'],['#d9bd98','#8a6a48','#46321d']].forEach(([hi,md,lo],i)=>{const a=i*TAU/5+u*4,at=(q,d)=>[f.x+Math.cos(q)*(r+d),f.y-20+Math.sin(q)*(r+d)];
+  for(const[w,co,k]of[[10,md,.5],[4,hi,.7]]){c.globalAlpha=al*k;c.fillStyle=co;c.beginPath();for(let j=0;j<=14;j++)c.lineTo(...at(a-j*.065,w*(1-j/14)));for(let j=14;j>=0;j--)c.lineTo(...at(a-j*.065,-w*(1-j/14)));c.fill()}
+  const[x,y]=at(a,0),g=c.createRadialGradient(x-4,y-5,1,x,y,13);g.addColorStop(0,'#fffaf0');g.addColorStop(.22,hi);g.addColorStop(.62,md);g.addColorStop(1,lo);c.globalAlpha=al;c.fillStyle=g;c.beginPath();c.arc(x,y,12.5,0,TAU);c.fill()})}
  c.restore();if(f.k==='seal'){c.globalAlpha=1-u;c.strokeStyle='#fff6cf';c.lineWidth=8;c.font='700 150px "LXGW WenKai TC",serif';c.textAlign='center';c.strokeText('定',f.x,f.y+50);glyph(c,'定',f.x,f.y+50,150,'#a06400')}
  c.globalAlpha=1}
