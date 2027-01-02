@@ -26,7 +26,7 @@ function realmStep(dt){const g=G;if(g.area<2)return;
  if(g.area===3&&g.ice&&!g.mgT){g.mgT=1;ban('踏入殘陣','傷害提高，妖怪也變快','sm')}
  if(g.mora>0)g.mora-=dt}
 // 傷害倍率：殘陣與打倒戰旗提高傷害，戰旗保護附近的妖怪
-function realmHit(e,d){const g=G;if(g.area===6)return g.ice?d*1.3:d;if(g.area!==3)return d;if(g.ice)d*=1.3;if(g.mora>0)d*=1.25;for(const p of g.pls)if(D2(p.x,p.y,e.x,e.y)<120**2)return d*.6;return d}
+function realmHit(e,d){const g=G;d=worldHit(d);if(g.area===6)return g.ice?d*1.3:d;if(g.area!==3)return d;if(g.ice)d*=1.3;if(g.mora>0)d*=1.25;for(const p of g.pls)if(D2(p.x,p.y,e.x,e.y)<120**2)return d*.6;return d}
 // 妖怪死在熔岩裡會爆開
 function realmKill(e){const g=G;if(g.area===2&&!e.boss&&!(g.mbm>g.time)&&inLake(e.x,e.y+e.r)){g.mbm=g.time+.12;const x=e.x,y=e.y;later(.06,()=>boom(x,y,70,26+g.t*.22,{raw:1,i:4}))}
  if(g.area===3&&e.k==='lamp')near(e.x,e.y,130,z=>{if(!z.boss)z.ra=4})}

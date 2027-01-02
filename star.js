@@ -57,7 +57,7 @@ const starN=c=>SV.star[c]||0,starRoom=()=>Object.keys(CHARS).reduce((s,c)=>s+6-s
 function tidyStar(){const r=starRoom();if(r<0){SV.sp+=r;SV.shard-=r*DUP.star}}
 function light(c){if(starN(c)>5)return 0;SV.star[c]=starN(c)+1;return SV.star[c]}
 // 結算挑戰：每項第一次完成給仙緣籤，回傳說明文字
-const TRT=8;
+const TRT=4;
 function trialEnd(g,win){const c=g.ch,d=SV.trial[c]||(SV.trial[c]=[0,0,0]),o=[];TRIAL[c].forEach(([n,f],i)=>{const[a,b]=f(g,win);if(d[i]||a<b)return;d[i]=1;SV.tick+=TRT;o.push(`完成挑戰「${n}」，得到 ${TRT} 籤。`)});return o}
 const starBtn=c=>`<button class="stb" data-st="${c}" aria-label="${CHARS[c].n}的命星，已點亮 ${starN(c)} 顆">命星<b>${starN(c)}</b>／6</button>`;
 // 命星頁：選中哪一顆記在 sel

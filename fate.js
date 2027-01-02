@@ -1,6 +1,6 @@
 // 仙緣：抽取、造型與角色入門。仙緣籤只能玩到，不賣錢
 // 機率（%）、保底、重複時換成的碎片、碎片可換的價格
-const ODDS={star:.8,l3:1,l2:3.6,l1:5,fab:25,soul:3},PITY={fab:10,look:40,star:80},DUP={fab:5,look:[0,20,40,120],star:200,soul:30},PRICE={soul:120,fab:20,look:[0,60,150,500],star:400};
+const ODDS={star:.6,l3:1,l2:3.6,l1:5,fab:20,soul:1},PITY={fab:10,look:40,star:80},DUP={fab:5,look:[0,20,40,120],star:200,soul:30},PRICE={soul:120,fab:20,look:[0,60,150,500],star:400};
 const LOOKS=Object.keys(CHARS).flatMap(c=>[1,2,3,4].map(n=>c+n)),baseOf=k=>k.replace(/\d/,''),lookN=k=>LOOK[baseOf(k)][+k.slice(baseOf(k).length)];
 const hasC=c=>SV.chars.includes(c),mine=()=>Object.keys(CHARS).filter(hasC),hasL=k=>k===baseOf(k)||SV.looks.includes(k),lkOf=c=>c+(SV.look[c]||'');
 const leftL=(t=0)=>{const a=LOOKS.filter(k=>!hasL(k)&&(!t||tierOf(k)===t)),m=a.filter(k=>hasC(baseOf(k)));return m.length?m:a},one=a=>a[Math.random()*a.length|0];

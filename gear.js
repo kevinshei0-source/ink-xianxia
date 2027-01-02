@@ -28,8 +28,8 @@ const hasFx=it=>it.a.some(f=>AFX[f[0]].fx);
 const rng=(k,q)=>afv(q,[k,0])+'～'+afv(q,[k,1]);
 const afLine=(f,q)=>{const A=AFX[f[0]];return `<span class="af ${A.fx?'fx':''}">${A.fx?ico(A.g==='flute'?'phx':f[0]==='split'?'split':A.g):''}<span><b>${A.fx?'神通　':''}${A.n}${f[1]>=.95?'　極品':''}</b>${A.d(afv(q,f))}<small>範圍 ${rng(f[0],q)}</small></span></span>`};
 const mainTx=(k,q)=>{const i=IC[k];return WEAPONS[k]?`${i.d}${q?`；傷害 +${Math.round(QM[q]*100)}%`:''}${q>1?`；${i.t}`:''}`:i.f(i.v[q])};
-// 合成：凡～寶要三件同部位同品質，仙品以上只要兩件。每種武器至少留一把
-const need2=q=>q<3?2:1,lastOne=it=>WEAPONS[it.k]&&SV.items.filter(x=>x.k===it.k).length<2;
+// 合成：每一階都要三件同部位同品質。每種武器至少留一把
+const need2=q=>2,lastOne=it=>WEAPONS[it.k]&&SV.items.filter(x=>x.k===it.k).length<2;
 const mats=(it,same)=>SV.items.filter(x=>x!==it&&x.q===it.q&&slotOf(x.k)===slotOf(it.k)&&(!same||x.k===it.k)&&!worn(x)&&!Object.values(SV.wps).includes(x.i)&&(x.k===it.k||!lastOne(x))).sort((a,b)=>hasFx(a)-hasFx(b)||(b.k===it.k)-(a.k===it.k));
 function pickMats(it,same){const out=[],left={};for(const x of mats(it,same)){if(out.length>=need2(it.q))break;if(WEAPONS[x.k]&&x.k!==it.k){left[x.k]=left[x.k]??SV.items.filter(z=>z.k===x.k).length;if(left[x.k]<2)continue;left[x.k]--}out.push(x)}return out.length>=need2(it.q)?out:null}
 function fuse(it,m){SV.items=SV.items.filter(x=>!m.includes(x));it.q++;it.a=rollAf(it.q,it.k,it.a)}

@@ -1,7 +1,7 @@
 // 養成動線：淬鍊、離線靜修、每日功課、仙途目標、首頁「下一步」、戰力變化提示
 
 // ---- 淬鍊：等級跟著部位走，換裝備不會掉 ----
-const TMX=30,TCOST=l=>25+8*l,TSL=Object.keys(SLOT),tmOf=s=>SV.tm[s]||0,tmSum=()=>TSL.reduce((n,s)=>n+tmOf(s),0),
+const TMX=30,TCOST=l=>30+20*l,TSL=Object.keys(SLOT),tmOf=s=>SV.tm[s]||0,tmSum=()=>TSL.reduce((n,s)=>n+tmOf(s),0),
  TTX={weapon:l=>`所有傷害 +${l}%`,hat:l=>`氣血 +${l*3}`,robe:l=>`受到傷害 -${+(l*.4).toFixed(1)}%`,boot:l=>`移動速度 +${+(l*.3).toFixed(1)}%`},
  TBX={weapon:'會心率 +3%',hat:'每秒回血 +0.5',robe:'氣血 +15',boot:'撿取範圍 +15%'};
 const tmLow=()=>TSL.filter(s=>tmOf(s)<TMX).sort((a,b)=>tmOf(a)-tmOf(b))[0],canTm=()=>{const s=tmLow();return !!s&&SV.gold>=TCOST(tmOf(s))};
@@ -22,14 +22,14 @@ function idleView(got){const o=idGet(),f=o.h>=IDH,ok=o.g>0&&o.h>=1/6,hm=Math.flo
   const r=idGet();if(!r.g)return;SV.gold+=r.g;SV.stone+=r.s;SV.idle=Date.now();SFX.rare();save();idleView(`收下 ${r.g} 靈石、${r.s} 洗練石`)}}
 
 // ---- 每日功課：每天換新，漏掉一天沒有懲罰 ----
-const DAY=[['run','打完兩局',2,3,40],['kill','斬妖 1500 隻',1500,3,40],['up','變強一次（淬鍊、打穴、合成或升階）',1,2,40]],DALL=[4,20],
+const DAY=[['run','打完兩局',2,1,40],['kill','斬妖 1500 隻',1500,1,40],['up','變強一次（淬鍊、打穴、合成或升階）',1,1,40]],DALL=[2,20],
  dayKey=()=>{const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()},
  dy=()=>{const k=dayKey();if(!SV.dy||SV.dy.d!==k)SV.dy={d:k,p:{},g:{}};return SV.dy};
 function did(k,n=1){const d=dy();d.p[k]=(d.p[k]||0)+n}
 const dOk=i=>{const d=dy();return !d.g[i]&&(d.p[DAY[i][0]]||0)>=DAY[i][2]},dAll=()=>{const d=dy();return !d.g.all&&DAY.every((_,i)=>d.g[i])};
 // ---- 仙途：一路往上的長期目標 ----
 const WAY=[['clr','破關',clr,[3,5,8,10,13,15,20,25,30,35,40,45,50],n=>`破 ${n} 個小關`],['kt','斬妖',()=>SV.kt||0,[3e3,1e4,3e4,6e4,1e5,2e5],n=>`總共斬妖 ${n}`],['tm','淬鍊',tmSum,[4,20,40,60,80,100,120],n=>`淬鍊合計 ${n} 級`],['vein','靈脈',()=>SV.vein,[4,8,12,16,20],n=>`打通 ${n} 個穴位`],['fb','法器',()=>SV.fb.length,[3,8,15,25],n=>`收集 ${n} 件法器`],['me','修行',()=>SV.me?SV.me.l:0,[3,9,18,27,36,45,54],n=>`自身修到第 ${n} 層`]],
- wayAt=k=>SV.way[k]||0,wNow=w=>w[3][wayAt(w[0])],wOk=w=>wNow(w)!==undefined&&w[2]()>=wNow(w),wPay=w=>[3+Math.min(5,wayAt(w[0])),60+40*wayAt(w[0])];
+ wayAt=k=>SV.way[k]||0,wNow=w=>w[3][wayAt(w[0])],wOk=w=>wNow(w)!==undefined&&w[2]()>=wNow(w),wPay=w=>[2,40+20*wayAt(w[0])];
 const taskDot=()=>SV.runs>0&&(DAY.some((_,i)=>dOk(i))||dAll()||WAY.some(wOk));
 const tRow=(n,a,b,t,g,key,ok,dn)=>`<div class="tk ${dn?'dn':''}"><div><b>${n}</b><i class="bar"><i style="width:${Math.min(100,a/b*100)}%"></i></i><small>${Math.min(a,b)}／${b}　得 ${t} 籤${g?`、${g} 靈石`:''}</small></div><button data-k="${key}" ${ok?'':'disabled'}>${dn?'已領':ok?'領取':'進行中'}</button></div>`;
 function taskView(msg=''){const d=dy(),any=taskDot();over(`<div class="sheet"><h2>功課</h2>${msg?`<p class="ok" role="status">${msg}</p>`:''}<h4>今日功課</h4>${DAY.map(([k,n,m,t,g],i)=>tRow(n,d.p[k]||0,m,t,g,'d'+i,dOk(i),d.g[i])).join('')}${tRow('三項都完成',DAY.filter((_,i)=>d.g[i]).length,3,DALL[0],0,'da',dAll(),d.g.all)}
